@@ -1,0 +1,139 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.LoginViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codesk - Login Access</title>
+
+    <!-- Google Font: Inter (Professional and modern) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+        /* Body now only contains basic font setup and margin reset */
+       
+
+        /* This new wrapper holds the full-screen background and centering logic */
+        .page-wrapper {
+             /* Very light gray background */
+            min-height: 90vh;
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Form Card Styling - No illustration, so it stands alone */
+        .login-card {
+            background-color: white;
+            padding: 3.5rem;
+            max-width: 450px; /* Constrain width for better readability */
+            width: 90%; /* Responsive width */
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); /* Subtle lift */
+        }
+
+        /* Form Controls */
+        .form-control {
+            border-radius: 6px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            height: auto;
+        }
+
+            .form-control:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 255);
+            }
+
+        /* Log In Button (Black/Dark mode style) */
+        .btn-login {
+            background-color: #1a1a1a;
+            border-color: #1a1a1a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+            .btn-login:hover {
+                background-color: #444;
+                border-color: #444;
+            }
+
+        /* Typography fixes for link contrast */
+        .link-muted {
+            color: #6c757d !important;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+            .link-muted:hover {
+                color: #007bff !important;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- New wrapper for centering and background -->
+    <div class="page-wrapper">
+        <!-- Main Content centered on the screen -->
+        <div class="login-card">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-dark mb-1">Welcome back!</h2>
+                <p class="text-muted">Please enter your details to log in.</p>
+            </div>
+
+            <form method="post" asp-action="Login">
+                <!-- Email Address -->
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                    <input type="email" class="form-control" asp-for="Email" placeholder="Enter your email address" required aria-label="Email Address">
+                    <label asp-validation-for="Email" class="text-danger"></label>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" asp-for="Password" placeholder="Enter your password" required aria-label="Password">
+                    <label class="text-danger" asp-validation-for="Password"></label>
+                </div>
+
+                <!-- Options Row (Remember Me/Forgot Password) -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input rounded-0" type="checkbox" value="" id="rememberMe">
+                        <label class="text-danger" class="form-check-label text-muted small" for="rememberMe">
+                            Remember Me
+                        </label>
+                    </div>
+                    <a asp-action="ForgetPassword" class="link-muted small">Forgot Password</a>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid gap-2 mb-4">
+                    <button type="submit" class="btn btn-login text-white">
+                        Log In
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                   Go back to <a asp-action="Register" asp-controller="Account" class="text-decoration-none fw-bold text-primary">Sign up for free</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

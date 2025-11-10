@@ -1,0 +1,62 @@
+﻿<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class=" bg-warning border-2 d-flex flex-row bg-warning  ">
+    <!-- Sidebar -->
+    <nav class="bg-light sidebar p-3" style="width: 250px; min-height: 100vh;">
+        <ul class="nav flex-column" id="sidebarMenu">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-url="@Url.Action("Project", "DashBoard")">Project</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-url="@Url.Action("Team", "DashBoard")">Team</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-url="@Url.Action("Profile", "DashBoard")">Profile</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-url="@Url.Action("Organization", "DashBoard")">Organization</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow-1 p-3 bg-white overflow-auto" id="mainContent">
+        @Html.Partial("_Project") <!-- default load -->
+    </main>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#sidebarMenu a').click(function (e) {
+            e.preventDefault();
+            $('#sidebarMenu a').removeClass('active');
+            $(this).addClass('active');
+
+            var url = $(this).data('url');
+            $("#mainContent").load(url);
+        });
+    });
+</script>
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+    }
+
+    .sidebar {
+        min-height: 100vh;
+    }
+
+    .nav-link.active {
+        background-color: orange;
+        color: white !important;
+    }
+
+    #mainContent {
+        min-height: 100vh;
+    }
+</style>
