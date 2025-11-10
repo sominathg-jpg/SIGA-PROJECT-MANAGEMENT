@@ -1,0 +1,211 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.Models.Organization 
+@{
+    if (Model == null)
+    {
+        <text>toastr.success('@TempData["SuccessMessage"]');</text>
+    }
+}
+@{
+    ViewData["Title"] = "Organization Details";
+    // Define the dark/light variables for the theme
+    var primaryColor = "#1a1a1a"; // Near Black
+    var secondaryColor = "#f5f5f5"; // Off-White
+}
+
+<style>
+    body {
+        background-color: @secondaryColor; /* Light background */
+        color: @primaryColor; /* Dark text */
+    }
+
+    .card {
+        background-color: #ffffff; /* Pure White card background */
+        border: 1px solid #e0e0e0; /* Subtle light border */
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08); /* Lift effect on hover */
+        }
+
+    .text-primary-dark {
+        color: @primaryColor !important;
+    }
+
+    .border-subtle {
+        border-color: #cccccc !important;
+    }
+
+    /* Style for the project/team count badges */
+    .detail-badge {
+        background-color: @primaryColor;
+        color: @secondaryColor;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.3rem;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <header class="text-center mb-5">
+                @if (!string.IsNullOrEmpty(Model?.ProfilePic))
+                {
+                    <img src="@Model.ProfilePic"
+                         alt="@Model.OrganizationName Logo"
+                         class="rounded-circle mb-3 border border-5 border-white shadow"
+                         style="width: 120px; height: 120px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="bg-light rounded-circle mb-3 d-inline-flex align-items-center justify-content-center border border-5 border-white shadow"
+                         style="width: 120px; height: 120px;">
+                        <i class="bi bi-building" style="font-size: 3.5rem; color: @primaryColor;"></i>
+                    </div>
+                }
+
+                <h1 class="display-4 fw-bold text-primary-dark">@Model.OrganizationName</h1>
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="lead text-muted mt-3" style="max-width: 700px; margin: auto;">
+                        @Model.Description
+                    </p>
+                }
+            </header>
+
+            <div class="row mb-5 g-4">
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Owner</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-person-circle me-1"></i>
+                            @(Model.Owner?.UserName ?? "N/A")
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Created On</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-calendar-check me-1"></i>
+                            @(Model.CreateAt.HasValue? Model.CreateAt.Value.ToShortDateString() : "N/A")
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Organization ID</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-hash me-1"></i>
+                            @Model.Id
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-5">
+
+                <div class="col-lg-6">
+                    <div class="card p-4 h-100">
+                        <h4 class="fw-bold mb-3 text-primary-dark">Projects</h4>
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 border-subtle">
+                            <p class="text-uppercase text-muted mb-0">Total Active Projects</p>
+                            <span class="detail-badge">@(Model.Projects?.Count ?? 0)</span>
+                        </div>
+
+                        <ul class="list-unstyled">
+                            @if (Model.Projects != null && Model.Projects.Any())
+                            {
+                                foreach (var project in Model.Projects.Take(3)) // Show top 3
+                                {
+                                    <li class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-primary-dark">
+                                            <i class="bi bi-folder-fill me-2"></i> @project.ProjectTitle
+                                        </span>
+                                        <span class="badge bg-light text-dark border">@project.ProcessStatu</span>
+                                    </li>
+                                }
+                                if (Model.Projects.Count > 3)
+                                {
+                                    <li class="mt-2 text-center">
+                                        <a href="#" class="text-muted small">View all @(Model.Projects.Count - 3) more projects...</a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="text-center text-muted py-3">No projects have been added yet.</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card p-4 h-100">
+                        <h4 class="fw-bold mb-3 text-primary-dark">Teams</h4>
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 border-subtle">
+                            <p class="text-uppercase text-muted mb-0">Total Dedicated Teams</p>
+                            <span class="detail-badge">@(Model.Teams?.Count ?? 0)</span>
+                        </div>
+
+                        <ul class="list-unstyled">
+                            @if (Model.Teams != null && Model.Teams.Any())
+                            {
+                                foreach (var team in Model.Teams.Take(3)) // Show top 3
+                                {
+                                    <li class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-primary-dark">
+                                            <i class="bi bi-people-fill me-2"></i> @team.TeamName
+                                        </span>
+                                        <span class="badge bg-light text-dark border">@team.TeamMembers.Count Members</span>
+                                    </li>
+                                }
+                                if (Model.Teams.Count > 3)
+                                {
+                                    <li class="mt-2 text-center">
+                                        <a href="#" class="text-muted small">View all @(Model.Teams.Count - 3) more teams...</a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="text-center text-muted py-3">No teams have been formed yet.</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+               <div class="row d-flex align-items-center justify-content-between col-12 pt-5">
+                    <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-outline-dark rounded-5 btn-sm px-3 py-2 col-5">Update Info</a>
+                   
+                    <a asp-action="Delete" data-id="@Model.Id" class="btn btn-danger rounded-5 btn-sm px-3 py-2 col-5">Delete Org</a>
+               </div> 
+              
+            </div>
+
+      
+        </div>
+    </div>
+</div>
+@section scripts {
+
+<script>
+   function DeleteAlret(e)=>{
+       e.preventDefault();
+       Swal.fire({
+           title:"Are You Sure for deleting a Organization!"
+           ,
+           icons:"question",
+           showCancelButton:true,
+            }).then(result=>{
+                if(result.isConfirmed){
+                    
+                }
+            })
+   }
+</script>
+}

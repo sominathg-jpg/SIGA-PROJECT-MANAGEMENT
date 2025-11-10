@@ -24,14 +24,13 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             return View();
         }
-        // register form
+      
         public IActionResult Login()
         {
             return View();
         }
 
 
-        // backend controller for the register
 
         [HttpPost]
         public async Task<IActionResult> Register(RegisterViewModel model)
@@ -61,20 +60,18 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
                 {
                     model.Role = "User";
                 }
-                // ✅ Ensure role exists
+            
                 if (!await _roleManager.RoleExistsAsync(model.Role))
                     await _roleManager.CreateAsync(new IdentityRole(model.Role));
 
-                // ✅ Assign role to user
+               
                 await _userManager.AddToRoleAsync(user, model.Role);
 
-                // ✅ Sign in user
-                //await _signInManager.SignInAsync(user, isPersistent: false);
-
+            
                 TempData["SuccessMessage"] = "Successfully registered!";
                 return RedirectToAction("Login", "Account");
             }
-            // ❌ Handle validation errors
+          
             foreach (var error in result.Errors)
             {
                 ModelState.AddModelError("", error.Description);

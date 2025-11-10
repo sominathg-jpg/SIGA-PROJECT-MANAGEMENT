@@ -28,12 +28,10 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             return View();
         }
 
-        // user is come first time and then don't want to create organization then this will navigate Dashboard directly instated of creating a organization
+
 
         public async Task<IActionResult> Skip()
         {
-            // RETURN ON THE DASHBORAD
-
             var user = await _userManager.GetUserAsync(User);
             var userdb = await _userManager.FindByEmailAsync(user.Email);
             if (userdb.IsFirstLogin == false)
@@ -73,6 +71,53 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             }
             TempData["Error"] = "Provide a all the fields";
             return RedirectToAction("Index", model);
+        }
+        public async Task<ActionResult> Details(int id)
+        {
+            Organization organization = await _organization.GetOrganizationById(id);
+            organization.Owner = await _userManager.FindByIdAsync(organization.OwnerID);
+            return View(organization);
+        }
+        // update Form
+        public async Task<ActionResult> Update(int id)
+        {
+
+            Organization organization = await _organization.GetOrganizationById(id);
+
+            OrganizationViewModel model = new OrganizationViewModel
+            {
+                File = null,
+                FilePath = organization.ProfilePic
+                ,
+                Description = organization.Description,
+                OrganizationName = organization.OrganizationName,
+                Id = organization.Id
+            };
+
+            return View(model);
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> Update(OrganizationViewModel model)
+        {
+            if (model.File != null)
+            {
+                var filePath = await _file.UploadFileAsync(model.File);
+                model.FilePath = filePath;
+            }
+            string message = await _organization.UpdateOrganization((int)model.Id, model);
+            TempData["Success"] = message;
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+
+            string result = await _organization.DeleteOrganization(id);
+            TempData["Success"] = result;
+            return RedirectToAction("Index", "Dashboard");
         }
     }
 }

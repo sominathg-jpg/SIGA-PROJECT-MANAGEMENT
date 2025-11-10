@@ -2,6 +2,7 @@
 {
     public class OrganizationViewModel
     {
+        public int? Id { get; set; }
         public string OrganizationName { get; set; } = default!;
         public string? Description { get; set; }
 

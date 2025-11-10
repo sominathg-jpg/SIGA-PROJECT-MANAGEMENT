@@ -1,4 +1,5 @@
-﻿using SIGA_PROJECT_MANAGEMENT.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using SIGA_PROJECT_MANAGEMENT.Data;
 using SIGA_PROJECT_MANAGEMENT.Models;
 using SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces;
 using SIGA_PROJECT_MANAGEMENT.ViewModels;
@@ -28,19 +29,64 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
             }
         }
 
-        public Task<string> DeleteOrganization(int Id)
+        public async Task<string> DeleteOrganization(int Id)
         {
-            throw new NotImplementedException();
+            var result = await _context.Organizations.FirstOrDefaultAsync(org => org.Id == Id);
+            if (result == null)
+            {
+                return "Could Not found the Organization";
+            }
+            else
+            {
+                await _context.Organizations.Where(org => org.Id == Id).ExecuteDeleteAsync();
+                return "Organization Deleted..!";
+            }
         }
 
-        public Task<List<Organization>> GetOrganizationByUserrId(int id)
+        public async Task<List<Organization>> GetOrganizationByUserrId(string id)
         {
-            throw new NotImplementedException();
+            List<Organization> organizations = await _context.Organizations.Where(o => o.OwnerID == id).ToListAsync();
+            return organizations;
         }
 
-        public Task<string> UpdateOrganization(int id, OrganizationViewModel organization)
+        public async Task<string> UpdateOrganization(int id, OrganizationViewModel organization)
         {
-            throw new NotImplementedException();
+
+            Organization organization1 = await _context.Organizations.FirstOrDefaultAsync(org => org.Id == id);
+            if (organization1 == null)
+            {
+                return "No such Organization Found!";
+            }
+            else
+            {
+
+                if (!string.IsNullOrEmpty(organization.OrganizationName))
+                {
+                    organization1.OrganizationName = organization.OrganizationName;
+                }
+                if (!string.IsNullOrEmpty(organization.Description))
+                {
+                    organization1.Description = organization.Description;
+                }
+                if (organization.File != null)
+                {
+                    organization1.ProfilePic = organization.FilePath;
+                }
+
+                await _context.Organizations.Where(c => c.Id == id).ExecuteUpdateAsync(org =>
+                org.SetProperty(p => p.OrganizationName, organization1.OrganizationName)
+                .SetProperty(p => p.Description, organization1.Description)
+                .SetProperty(p => p.ProfilePic, organization1.ProfilePic)
+                );
+                return "Organization Update SuccessFully";
+            }
         }
+        public async Task<Organization> GetOrganizationById(int id)
+        {
+            Organization organization = await _context.Organizations.FirstOrDefaultAsync(o => o.Id == id);
+            return organization;
+        }
+
+
     }
 }
