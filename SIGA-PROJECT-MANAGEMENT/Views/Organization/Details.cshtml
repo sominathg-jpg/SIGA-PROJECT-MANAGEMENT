@@ -46,7 +46,7 @@
         border-radius: 0.3rem;
     }
 </style>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
@@ -143,7 +143,6 @@
                         </ul>
                     </div>
                 </div>
-
                 <div class="col-lg-6">
                     <div class="card p-4 h-100">
                         <h4 class="fw-bold mb-3 text-primary-dark">Teams</h4>
@@ -182,7 +181,7 @@
                <div class="row d-flex align-items-center justify-content-between col-12 pt-5">
                     <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-outline-dark rounded-5 btn-sm px-3 py-2 col-5">Update Info</a>
                    
-                    <a asp-action="Delete" data-id="@Model.Id" class="btn btn-danger rounded-5 btn-sm px-3 py-2 col-5">Delete Org</a>
+                    <a asp-action="Delete" data-id="@Model.Id" asp-route-id="@Model.Id" class="btn btn-danger rounded-5 btn-sm px-3 py-2 col-5">Delete Org</a>
                </div> 
               
             </div>
@@ -191,21 +190,26 @@
         </div>
     </div>
 </div>
-@section scripts {
-
 <script>
-   function DeleteAlret(e)=>{
-       e.preventDefault();
-       Swal.fire({
-           title:"Are You Sure for deleting a Organization!"
-           ,
-           icons:"question",
-           showCancelButton:true,
-            }).then(result=>{
-                if(result.isConfirmed){
-                    
+    // Attach SweetAlert confirmation to all delete buttons
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            let orgId = this.getAttribute('data-id');
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Yes, delete it!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirect to your Delete action
+                    window.location.href = `/Organization/Delete/${orgId}`;
                 }
-            })
-   }
+            });
+        });
+    });
 </script>
-}

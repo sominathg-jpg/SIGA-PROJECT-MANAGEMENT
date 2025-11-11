@@ -63,13 +63,13 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
                 }
                 catch (Exception e)
                 {
-                    TempData["Error"] = e.Message.ToString();
+                    TempData["ErrorMessage"] = e.Message.ToString();
                     return RedirectToAction("Index", model);
                 }
-                TempData["Success"] = "Organization Created Successfully!";
+                TempData["SuccessMessage"] = "Organization Created Successfully!";
                 return RedirectToAction("Index", "Dashboard");
             }
-            TempData["Error"] = "Provide a all the fields";
+            TempData["ErrorMessage"] = "Provide a all the fields";
             return RedirectToAction("Index", model);
         }
         public async Task<ActionResult> Details(int id)
@@ -107,7 +107,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
                 model.FilePath = filePath;
             }
             string message = await _organization.UpdateOrganization((int)model.Id, model);
-            TempData["Success"] = message;
+            TempData["SuccessMessage"] = message;
             return RedirectToAction("Index", "Dashboard");
         }
 
@@ -116,7 +116,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
 
             string result = await _organization.DeleteOrganization(id);
-            TempData["Success"] = result;
+            TempData["SuccessMessage"] = result;
             return RedirectToAction("Index", "Dashboard");
         }
     }
