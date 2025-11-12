@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Organizations";
 }
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,6 +72,8 @@
 
         <hr class="my-4">
 
+         @if (Model != null && Model.Any())
+    {
         <div class="container py-5">
             <div class="row g-4">
                 @foreach (var item in Model)
@@ -142,8 +145,6 @@
                                        class="btn btn-dark flex-grow-1 fw-semibold me-2" style="border-radius: 8px;">
                                         See More
                                     </a>
-
-                                   
                                 </div>
 
                             </div>
@@ -151,7 +152,19 @@
                     </div>
                 }
             </div>
-        </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column align-items-center justify-content-center py-5">
+                <img src="~/Images/Not_Found.svg"
+                     alt="No Organization"
+                     class="img-fluid"
+                     style="max-width: 300px;">
+                <h2 class="mt-4 fw-bold">Oops! No Organizations</h2>
+                <p class="text-muted">You currently have no organizations. Start by creating a new one!</p>
+            </div>
+        }
     </div>
 
     

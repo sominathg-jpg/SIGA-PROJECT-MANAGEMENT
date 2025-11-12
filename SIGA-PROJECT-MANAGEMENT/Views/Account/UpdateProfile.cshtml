@@ -1,0 +1,143 @@
+﻿
+
+@model SIGA_PROJECT_MANAGEMENT.ViewModels.RegisterViewModel
+<div class="container-xxl py-4 p-md-5">
+
+    @* --- PAGE HEADER: Title and Breadcrumb --- *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold text-dark mb-0">Edit Profile</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="#">Profile</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit</li>
+            </ol>
+        </nav>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" asp-controller="Account" asp-action="UpdateProfile">
+
+        <div class="row g-4">
+
+            @* --- Left Column: Profile Picture & Main Details --- *@
+            <div class="col-lg-8">
+
+                @* Account Details Card *@
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-header bg-light border-bottom p-3">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-person-lines-fill me-2"></i>Account Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            @* Username *@
+                            <div class="col-md-6">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                                    <input type="text" class="form-control" id="username" asp-for="Name"  required>
+                                </div>
+                            </div>
+
+                            @* Email *@
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope-at-fill"></i></span>
+                                    <input type="email" class="form-control"  asp-for="@Model.Email" >
+                                </div>
+                            </div>
+
+                            @* Mobile Number *@
+                            <div class="col-md-12">
+                                <label for="mobileNo" class="form-label">Mobile Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                                    <input type="tel" class="form-control" asp-for="MobileNo" >
+                                </div>
+                            </div>
+
+                            @* Description *@
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description (Bio)</label>
+                                <textarea class="form-control" id="description" name="Description" rows="5">@Model.Description</textarea>
+                                <div class="form-text">
+                                   @Model.Description
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Update Password Card *@
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-light border-bottom p-3">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-shield-lock-fill me-2"></i>Update Password</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div classs="row g-3">
+                            <div class="col-12 mb-3">
+                                <label for="currentPassword" class="form-label">Current Password</label>
+                                <input asp-for="Password" class="form-control" id="currentPassword" name="CurrentPassword" autocomplete="current-password">
+                                <div class="form-text">
+                                    Leave all password fields blank to keep your current password.
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label asp-for="NewPassword" class="form-label">New Password</label>
+                                <input type="password" class="form-control" id="newPassword" name="NewPassword" autocomplete="new-password">
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ConfirmPassword" class="form-label">Confirm New Password</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="ConfirmPassword" autocomplete="new-password">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            @* --- Right Column: Profile Picture --- *@
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-light border-bottom p-3">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-image-fill me-2"></i>Profile Picture</h5>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        @* Current Picture Preview *@
+                        <img src="@Model.ProfilePic" class="rounded-circle mb-3" alt="@Model.Name Avatar" style="width: 150px; height: 150px; object-fit: cover;">
+
+                        @* ProfilePic (URL) *@
+                        <div class="mb-3">
+                            <label for="profilePicUrl" class="form-label">Profile Picture URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                                <input type="text" class="form-control" id="profilePicUrl" asp-for="ProfilePic">
+                            </div>
+                        </div>
+
+                        <div class="text-muted my-3">OR</div>
+
+                        @* File Upload (More user-friendly) *@
+                        <div class="mb-3">
+                            <label asp-for="File" class="form-label">Upload New Image</label>
+                            <input class="form-control" type="file" id="profilePicFile" name="ProfilePicFile">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* --- FORM SUBMISSION BUTTONS --- *@
+        <div class="mt-4 text-end">
+            <a href="#" class="btn btn-secondary btn-lg me-2">Cancel</a>
+            <button type="submit" class="btn btn-dark btn-lg">
+                Save Changes
+            </button>
+        </div>
+
+    </form>
+    
+
+</div>

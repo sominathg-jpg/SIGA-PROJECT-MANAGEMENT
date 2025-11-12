@@ -12,14 +12,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Models
     {
         public DateTime LastLoginDate { get; set; } = DateTime.Now;
         public DateTime CreateAtDate { get; set; } = DateTime.Now;
-        public bool IsActive { get; set; } = false; 
+        public bool IsActive { get; set; } = false;
         public bool IsFirstLogin { get; set; } = true;
         public string? ProfilePic { get; set; }
-        public UserRoles? Role { get; set; } = UserRoles.Client;
-        //public Team? Team { get; set; }
-
+        public string? MobileNo { get; set; }
+        public string? Description { get; set; }
         public Team OwnedTeam { get; set; }
-
         public ICollection<TeamMember> TeamMembers { get; set; } = new List<TeamMember>();
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     }

@@ -1,0 +1,54 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.TeamViewModel
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="fw-bold mb-4 text-dark">Update Team</h2>
+
+                    <form asp-action="Update" asp-controller="Team" method="post">
+
+                        <!-- Team Name -->
+                        <div class="mb-3">
+                            <label for="TeamName" class="form-label fw-semibold">Team Name</label>
+                            <input type="text" asp-for="TeamName" name="TeamName" class="form-control form-control-lg" placeholder="e.g., 'Project Phoenix Developers'">
+                            <input type="text" asp-for="Id" readonly hidden class="form-control form-control-lg" placeholder="e.g., 'Project Phoenix Developers'" >
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="TeamDescription" class="form-label fw-semibold">Description</label>
+                            <textarea id="Description" asp-for="TeamDescription" class="form-control" rows="3" placeholder="What is this team responsible for?"></textarea>
+                        </div>
+
+                        <!-- Organization List -->
+                        <div class="mb-4">
+                            <label asp-for="OrgId" class="form-label fw-semibold">Organization</label>
+                            <select asp-for="OrgId" name="OrgId" class="form-select form-select-lg" asp-items="@Model.organizationlist" >
+                                <option value="">-- Select Organization --</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="vicibility" class="form-label fw-semibold">Visibility</label>
+                            <select asp-for="vicibility"  class="form-select form-select-lg" asp-items="@Model.visibilities" >
+                                <option value="">-- Select Organization --</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="mt-5">
+                            <button type="submit" class="btn btn-dark btn-lg w-100 fw-semibold">Update Team</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

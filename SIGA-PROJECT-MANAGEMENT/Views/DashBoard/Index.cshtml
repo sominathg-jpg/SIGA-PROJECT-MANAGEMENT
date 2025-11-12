@@ -6,17 +6,18 @@
     <nav class="bg-light sidebar p-3" style="width: 250px; min-height: 100vh;">
         <ul class="nav flex-column" id="sidebarMenu">
             <li class="nav-item">
-                <a class="nav-link active"  data-url="@Url.Action("Project", "DashBoard")" asp-action="Project">Project</a>
+                <a class="nav-link active text-decoration-none fw-bold text-dark" data-url="@Url.Action("Project", "DashBoard")" asp-action="Project"> <i class="bi bi-kanban-fill"></i> Project</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link"  data-url="@Url.Action("Team", "DashBoard")" asp-action="Team">Team</a>
+                <a class="nav-link text-decoration-none fw-bold text-dark" data-url="@Url.Action("Team", "DashBoard")" asp-action="Team"> <i class="bi bi-microsoft-teams"></i> Team</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link"  data-url="@Url.Action("Profile", "DashBoard")" asp-action="Profile">Profile</a>
+                <a class="nav-link text-decoration-none fw-bold text-dark" data-url="@Url.Action("Organization", "DashBoard")" asp-action="Organization"><i class="bi bi-buildings"></i> Organization</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" data-url="@Url.Action("Organization", "DashBoard")" asp-action="Organization">Organization</a>
+                <a class="nav-link text-decoration-none fw-bold text-dark" data-url="@Url.Action("Profile", "DashBoard")" asp-action="Profile"><i class="bi bi-person-circle"></i> Profile</a>
             </li>
+          
         </ul>
     </nav>
 

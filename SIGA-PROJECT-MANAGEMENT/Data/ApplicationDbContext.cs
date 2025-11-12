@@ -104,8 +104,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<ApplicationUser>()
-                .Property(u => u.IsFirstLogin)
+                    .Property(u => u.IsFirstLogin)
                   .HasDefaultValue(true);
+
+            modelBuilder.Entity<TeamMember>()
+                .Property(e => e.Role)
+                .HasConversion<string>();
         }
     }
 }

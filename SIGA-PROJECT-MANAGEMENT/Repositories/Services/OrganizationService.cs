@@ -78,6 +78,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
                 .SetProperty(p => p.Description, organization1.Description)
                 .SetProperty(p => p.ProfilePic, organization1.ProfilePic)
                 );
+                await _context.SaveChangesAsync();
                 return "Organization Update SuccessFully";
             }
         }

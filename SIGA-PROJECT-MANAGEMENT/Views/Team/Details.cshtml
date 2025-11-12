@@ -1,0 +1,387 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.AddMemberViewModel
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@{
+    @if (Model == null)
+    {
+        <h2>NO Team Found</h2>
+    }
+   
+}
+@{
+    ViewData["Title"] = "Organization Details";
+    // Define the dark/light variables for the theme
+    var primaryColor = "#1a1a1a"; // Near Black
+    var secondaryColor = "#f5f5f5"; // Off-White
+}
+
+<style>
+    body {
+        background-color: @secondaryColor; /* Light background */
+        color: @primaryColor; /* Dark text */
+    }
+
+    .card {
+        background-color: #ffffff; /* Pure White card background */
+        border: 1px solid #e0e0e0; /* Subtle light border */
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08); /* Lift effect on hover */
+        }
+
+    .text-primary-dark {
+        color: @primaryColor !important;
+    }
+
+    .border-subtle {
+        border-color: #cccccc !important;
+    }
+
+    /* Style for the project/team count badges */
+    .detail-badge {
+        background-color: @primaryColor;
+        color: @secondaryColor;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.3rem;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <header class="text-center mb-5">
+               
+                    <div class="bg-light rounded-circle mb-3 d-inline-flex align-items-center justify-content-center border border-5 border-white shadow"
+                         style="width: 120px; height: 120px;">
+                        <i class="bi bi-building" style="font-size: 3.5rem; color: @primaryColor;"></i>
+                    </div>
+                
+
+                <h1 class="display-4 fw-bold text-primary-dark">@Model.teamName</h1>
+
+                @if (!string.IsNullOrEmpty(Model.TeamDescription))
+                {
+                    <p class="lead text-muted mt-3" style="max-width: 700px; margin: auto;">
+                        @Model.TeamDescription
+                        @Model.Users
+                    </p>
+                }
+                @if (!string.IsNullOrEmpty(Model.Id.ToString()))
+                {
+                    <p class="lead text-muted mt-3" style="max-width: 700px; margin: auto;">
+                        <h2>Team ID #@Model.Id.ToString() </h2>
+                        <span >
+                           @if(Model.Vicibility.ToString()=="Private")
+                            {
+                                <i class="bi bi-globe"></i>
+                            }
+                            else if(Model.Vicibility.ToString()=="Private")
+                            {
+                                <i class="bi bi-lock"></i>
+                            }
+                            else if (Model.Vicibility.ToString() == "Organization")
+                            {
+                                <i class="bi bi-building-fill-lock"></i>
+                            }
+                            @Model.Vicibility</span>
+                    </p>
+                }
+            </header>
+
+            <div class="row mb-5 g-4">
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Owner</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-person-circle me-1"></i>
+                            @(Model.Owner.UserName ?? "N/A")
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Created On</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-calendar-check me-1"></i>
+                            @(Model.CreatedAt!=null? Model.CreatedAt.ToShortDateString() : "N/A")
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3 text-center h-100">
+                        <small class="text-uppercase text-muted">Organization ID</small>
+                        <p class="fs-5 fw-semibold mb-0 text-primary-dark">
+                            <i class="bi bi-hash me-1"></i>
+                            @Model.Id
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-5">
+
+                <div class="col-lg-6">
+                    <div class="card p-4 h-100">
+                        <h4 class="fw-bold mb-3 text-primary-dark">Projects</h4>
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 border-subtle">
+                            <p class="text-uppercase text-muted mb-0">Total Active Projects</p>
+                            <span class="detail-badge">@(Model.Projects?.Count ?? 0)</span>
+                        </div>
+
+                        <ul class="list-unstyled">
+                            @if (Model.Projects != null && Model.Projects.Any())
+                            {
+                                foreach (var project in Model.Projects.Take(3)) // Show top 3
+                                {
+                                    <li class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-primary-dark">
+                                            <i class="bi bi-folder-fill me-2"></i> @project.ProjectTitle
+                                        </span>
+                                        <span class="badge bg-light text-dark border">@project.ProcessStatu</span>
+                                    </li>
+                                }
+                                if (Model.Projects.Count > 3)
+                                {
+                                    <li class="mt-2 text-center">
+                                        <a href="#" class="text-muted small">View all @(Model.Projects.Count - 3) more projects...</a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="text-center text-muted py-3">No projects have been added yet.</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card p-4 h-100">
+                        <div class="d-flex justify-content-lg-between align-content-center my-3">
+                        <h4 class="fw-bold mb-3 text-primary-dark">Members</h4>
+                            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever=""><i class="bi bi-plus-lg"></i> Add Members</button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 border-subtle">
+                            <p class="text-uppercase text-muted mb-0">Total Dedicated Members</p>
+                            <span class="detail-badge">@(Model.Members?.Count ?? 0)</span>
+                          
+                        </div>
+
+                        <ul class="list-unstyled overflow-scroll" style="max-height: 200px;" id="membersList">
+                            @if (Model.Members != null && Model.Members.Any())
+                            {
+                                foreach (var member in Model.Members.Take(3)) // Show top 3 initially
+                                {
+                                    <li class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-primary-dark">
+                                            <i class="bi bi-people-fill me-2"></i> @member.User.UserName
+                                        </span>
+                                        <span class="badge border" style="@GetRoleBadgeStyle(member.Role.ToString())">
+                                            @member.Role
+                                        </span>
+                                    </li>
+                                }
+
+                                if (Model.Members.Count > 3)
+                                {
+                                    <li class="mt-2 text-center">
+                                        <a href="javascript:void(0);" id="viewAllMembers" class="text-muted small">View all @(Model.Members.Count - 3) more members...</a>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="text-center text-muted py-3">No members have been added yet.</li>
+                            }
+                        </ul>
+
+                        <!-- Hidden full list -->
+                        <ul class="list-unstyled overflow-scroll collapse mt-2" id="fullMembersList" style="max-height: 400px;">
+                            @foreach (var member in Model.Members.Skip(3))
+                            {
+                                <li class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-primary-dark">
+                                        <i class="bi bi-people-fill me-2"></i> @member.User.UserName
+                                    </span>
+                                    <span class="badge border" style="@GetRoleBadgeStyle(member.Role.ToString())">
+                                        @member.Role
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+
+                    </div>
+                </div>
+
+                <div class="row d-flex align-items-center justify-content-between col-12 py-5 " style="padding:0px 60px;">
+                    <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-outline-dark rounded-2 btn-sm px-3 py-2 col-4">Update Team Info</a>
+                    <a asp-action="DeleteTeam" asp-route-id="@Model.Id" class="btn btn-danger rounded-2 btn-sm px-3 py-2 col-4">Delete Team</a>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Add Role</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <input readonly hidden asp-for="@Model.Id" />
+                    <div class="mb-3">
+                        <label for="recipient-name" class="col-form-label">User:</label>
+                        @* <input type="text" id="searchinput" class="form-control" placeholder="Search User Name Or email"> *@
+                        <input type="text" id="userSearchInput" class="form-control mb-3" placeholder="Search by name or email...">
+
+                        <!-- Filtered Results -->
+                        <ul id="userSearchResults" class="list-group"></ul>
+                    </div>
+                    <div class="mb-3">
+                        <select class="form-select" aria-label="Default select example" asp-items="@Model.roles">
+                            
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-dark">Add Member</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetRoleBadgeStyle(string role)
+    {
+        return role switch
+        {
+            "Admin" => "background-color: orange; color: white;",
+            "Manager" => "background-color: purple; color: white;",
+            "Tester" => "background-color: green; color: white;",
+            "Client" => "background-color: yellow; color: black;",
+            "Testet" => "background-color: blue; color: white;",
+            _ => "background-color: gray; color: white;"
+        };
+    }
+}
+@section Scripts {
+    <script>
+        document.getElementById("viewAllMembers")?.addEventListener("click", function () {
+            var fullList = document.getElementById("fullMembersList");
+            if (fullList.classList.contains("show")) {
+                fullList.classList.remove("show");
+                this.textContent = "View all @(Model.Members.Count - 3) more members...";
+            } else {
+                fullList.classList.add("show");
+                this.textContent = "Show less";
+            }
+        });
+    </script>
+    <script>
+        
+
+        const allUsers = @Html.Raw(JsonSerializer.Serialize(Model.Users));
+      
+
+
+        const searchInput = document.getElementById("userSearchInput");
+        const resultsContainer = document.getElementById("userSearchResults");
+        const teamId = "@Model.Id"; // current team ID if applicable
+
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+            resultsContainer.innerHTML = "";
+
+            if (!query) return;
+
+            // ✅ Filter users based on 'Text' (username)
+            const filtered = allUsers.filter(u =>
+                u.Text && u.Text.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `<li class="list-group-item text-muted">No users found</li>`;
+                return;
+            }
+
+            // ✅ Render filtered users
+            filtered.forEach(u => {
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center";
+
+                // ✅ Create role dropdown
+                const roleSelect = document.createElement("select");
+                roleSelect.className = "form-select form-select-sm w-auto me-2";
+
+                // Serialize Model.roles properly for JS
+                const roles = @Html.Raw(JsonSerializer.Serialize(Model.roles));
+                roleSelect.innerHTML = roles.map(r => `<option value="${r.Value}">${r.Text}</option>`).join('');
+
+                // ✅ Create add button
+                const addBtn = document.createElement("button");
+                addBtn.className = "btn btn-sm btn-outline-primary";
+                addBtn.textContent = "Add";
+
+                // ✅ Add click handler
+                addBtn.addEventListener("click", async () => {
+                    const payload = {
+                        userId: u.Value,
+                        role: roleSelect.value,
+                        teamId: teamId
+                    };
+
+                    try {
+                        const response = await fetch('/Team/AddMember', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        console.log(response);
+                        if (response.ok) {
+                            addBtn.textContent = "Added";
+                            addBtn.classList.remove("btn-outline-primary");
+                            addBtn.classList.add("btn-success");
+                            addBtn.disabled = true;
+                            toastr.error("Failed to add user.");
+                        } else {
+                           toastr.error("Failed to add user.");
+                        }
+                    } catch (err) {
+                        console.error("Error:", err);
+                        toastr.error("Error adding user.");
+                    }
+                });
+
+                // ✅ User info display
+                const userInfo = document.createElement("div");
+                userInfo.innerHTML = `
+                    <strong>${u.Text}</strong><br>
+                    <small class="text-muted">ID: ${u.Value}</small>
+                `;
+
+                // ✅ Right side (role + button)
+                const rightControls = document.createElement("div");
+                rightControls.className = "d-flex align-items-center";
+                rightControls.appendChild(roleSelect);
+                rightControls.appendChild(addBtn);
+
+                li.appendChild(userInfo);
+                li.appendChild(rightControls);
+                resultsContainer.appendChild(li);
+            });
+        });
+    </script>
+}
+
+
