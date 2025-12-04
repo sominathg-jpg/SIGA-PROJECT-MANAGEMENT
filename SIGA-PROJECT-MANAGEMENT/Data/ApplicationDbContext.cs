@@ -110,6 +110,34 @@ namespace SIGA_PROJECT_MANAGEMENT.Data
             modelBuilder.Entity<TeamMember>()
                 .Property(e => e.Role)
                 .HasConversion<string>();
+
+            // ---- Issue -> ReportedUser (Required) ----
+            modelBuilder.Entity<Issue>()
+                .HasOne(i => i.ReportedUser)
+                .WithMany() // or .WithMany(u => u.ReportedIssues) if you want collection
+                .HasForeignKey(i => i.ReportedUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ---- Issue -> AssignedUser (Optional) ----
+            modelBuilder.Entity<Issue>()
+                .HasOne(i => i.AssignedUser)
+                .WithMany() // or .WithMany(u => u.AssignedIssues)
+                .HasForeignKey(i => i.AssignedUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ---- Issue -> Project (Required) ----
+            modelBuilder.Entity<Issue>()
+                .HasOne(i => i.Project)
+                .WithMany(p => p.Issues)   // must exist inside Project model
+                .HasForeignKey(i => i.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ---- Issue -> ParentIssue (Self Reference) ----
+            modelBuilder.Entity<Issue>()
+                .HasOne(i => i.ParentIssue)
+                .WithMany(i => i.SubTasks)
+                .HasForeignKey(i => i.ParentIssueId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

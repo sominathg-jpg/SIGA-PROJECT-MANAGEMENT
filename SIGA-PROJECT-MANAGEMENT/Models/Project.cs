@@ -12,19 +12,19 @@
         public string ProjectTitle { get; set; }
         public string Description { get; set; }
         public DateTime StartedAt { get; set; } = DateTime.Now;
-        public DateTime EndingAt { get; set; } = DateTime.Now;
-
-        public ProcessStatus ProcessStatu = ProcessStatus.OnHold;
+        public DateTime EndingAt { get; set; }
+        public int ProcessStatus { get; set; }
 
         public string OwnerID { get; set; }
         public ApplicationUser ProjectOwner { get; set; }
         // Foreign Key
         public int OrgID { get; set; }
-        // Navigation Property (Many-to-One)
+
         public Organization Organization { get; set; }
 
-        // Foreign key to Team (One Team → Many Projects)
+
         public int TeamID { get; set; }
         public Team Team { get; set; }
+        public ICollection<Issue> Issues { get; set; } = new List<Issue>();
     }
 }

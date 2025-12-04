@@ -307,6 +307,9 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReportedUserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -322,6 +325,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.HasIndex("AssignedUserId");
 
                     b.HasIndex("ParentIssueId");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("ReportedUserId");
 
@@ -381,6 +386,9 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<string>("OwnerID")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ProcessStatus")
+                        .HasColumnType("int");
 
                     b.Property<string>("ProjectTitle")
                         .IsRequired()
@@ -551,12 +559,18 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "AssignedUser")
                         .WithMany()
                         .HasForeignKey("AssignedUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Issue", "ParentIssue")
                         .WithMany("SubTasks")
                         .HasForeignKey("ParentIssueId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Project", "Project")
+                        .WithMany("Issues")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "ReportedUser")
                         .WithMany()
@@ -567,6 +581,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Navigation("AssignedUser");
 
                     b.Navigation("ParentIssue");
+
+                    b.Navigation("Project");
 
                     b.Navigation("ReportedUser");
                 });
@@ -669,6 +685,11 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Navigation("Projects");
 
                     b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Project", b =>
+                {
+                    b.Navigation("Issues");
                 });
 
             modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Team", b =>

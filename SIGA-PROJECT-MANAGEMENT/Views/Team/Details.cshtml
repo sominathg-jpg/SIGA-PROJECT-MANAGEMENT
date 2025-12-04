@@ -10,9 +10,9 @@
 }
 @{
     ViewData["Title"] = "Organization Details";
-    // Define the dark/light variables for the theme
+  
     var primaryColor = "#1a1a1a"; // Near Black
-    var secondaryColor = "#f5f5f5"; // Off-White
+    var secondaryColor = "#f5f5f5"; 
 }
 
 <style>
@@ -76,7 +76,7 @@
                     <p class="lead text-muted mt-3" style="max-width: 700px; margin: auto;">
                         <h2>Team ID #@Model.Id.ToString() </h2>
                         <span >
-                           @if(Model.Vicibility.ToString()=="Private")
+                           @if(Model.Vicibility.ToString()=="Public")
                             {
                                 <i class="bi bi-globe"></i>
                             }
@@ -142,7 +142,7 @@
                                         <span class="text-primary-dark">
                                             <i class="bi bi-folder-fill me-2"></i> @project.ProjectTitle
                                         </span>
-                                        <span class="badge bg-light text-dark border">@project.ProcessStatu</span>
+                                        <span class="badge bg-light text-dark border">@project.ProcessStatus</span>
                                     </li>
                                 }
                                 if (Model.Projects.Count > 3)
@@ -246,11 +246,7 @@
                         <!-- Filtered Results -->
                         <ul id="userSearchResults" class="list-group"></ul>
                     </div>
-                    <div class="mb-3">
-                        <select class="form-select" aria-label="Default select example" asp-items="@Model.roles">
-                            
-                        </select>
-                    </div>
+                    
                 </form>
             </div>
             <div class="modal-footer">

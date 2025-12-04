@@ -9,6 +9,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces
         public Task<string> UpdateOrganization(int id, OrganizationViewModel organization);
         public Task<string> DeleteOrganization(int Id);
         public Task<List<Organization>> GetOrganizationByUserrId(string id);
+        public Task<List<Organization>> GetOrganizations();
         public Task<Organization> GetOrganizationById(int id);
 
 

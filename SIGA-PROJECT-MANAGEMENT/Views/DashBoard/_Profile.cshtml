@@ -57,14 +57,6 @@
     </style>
 </head>
 <body>
-  
-    @{
-        var userName = "Sominath Girnare";
-        var userRole = "Senior Project Manager";
-        var userEmail = "a.chen@project-corp.com";
-        var userPhone = "+1 (555) 012-3456";
-        var userAvatar = "https://placehold.co/100x100/0d6efd/ffffff?text=AC";
-    }
 
     @* Using container-xxl for a spacious, dashboard-like feel. 
     py-4 and p-md-5 provide responsive padding.
@@ -93,12 +85,12 @@
                              style="width: 100px; height: 100px;">
                             @if (Model.ProfilePic == null)
                             {
-                                
+
                                 <i class="bi bi-person-square text-secondary" style="font-size: 3rem;"></i>
                             }
                             else
                             {
-                                <img src="@Model.ProfilePic"  />
+                                <img src="@Model.ProfilePic" class="rounded-circle border-black border-1" style="width: 80px ; height:80px;" />
                             }
                         </div>
                     </div>
@@ -287,7 +279,7 @@
         </div>
     </div>
 
-   
+
 
 </body>
 </html>

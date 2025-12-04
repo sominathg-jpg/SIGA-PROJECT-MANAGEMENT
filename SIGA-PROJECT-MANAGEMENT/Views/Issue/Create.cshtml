@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task Creation Form</title>
+
+    <!-- Bootstrap CSS v5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        /* Custom styles to match the dark, rounded card appearance in the image */
+        .task-form-card {
+            background-color: white;
+            padding: 30px;
+            border: 2px solid #343a40; /* Dark border */
+            border-radius: 15px; /* Rounded corners */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1000px; /* Increased max width to fit 4 columns better */
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 5px;
+        }
+
+        .form-control, .form-select, .input-group-text {
+            border-radius: 8px; /* Consistent rounded inputs */
+        }
+
+        /* Styling for the date icons inside the input groups */
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-left: none;
+        }
+
+        .input-group > .form-control {
+            border-right: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- This container is the main structure for the form -->
+    <div class="task-form-card">
+        <!-- Form starts here. Replace '#' with the correct Controller/Action route -->
+        <form method="post" action="#">
+
+            <!-- ROW 1: Issue Title, Type, Priority, Status -->
+            <div class="row mb-4">
+
+                <!-- 1. Issue Title (IssueTitle) -->
+                <div class="col-md-3 mb-3">
+                    <label for="issueTitle" class="form-label">Task Title</label>
+                    <!-- Razor Placeholder: @@Html.TextBoxFor(model => model.IssueTitle, new { @@class = "form-control" }) -->
+                    <input type="text" class="form-control" id="issueTitle" placeholder="Enter task title..." required>
+                </div>
+
+                <!-- 2. Issue Type (IssueType Enum) -->
+                <div class="col-md-3 mb-3">
+                    <label for="issueType" class="form-label">Issue Type</label>
+                    <!-- Razor Placeholder: @@Html.EnumDropDownListFor(model => model.IssueType, new { @@class = "form-select" }) -->
+                    <select class="form-select" id="issueType" required>
+                        <option value="">Select Type</option>
+                        <option value="1">Bug</option>
+                        <option value="2" selected>Task</option>
+                        <option value="3">Epic</option>
+                        <option value="4">SubTask</option>
+                        <option value="5">Feature</option>
+                    </select>
+                </div>
+
+                <!-- 3. Priority (IssuePriority Enum) -->
+                <div class="col-md-3 mb-3">
+                    <label for="issuePriority" class="form-label">Priority</label>
+                    <!-- Razor Placeholder: @@Html.EnumDropDownListFor(model => model.Priority, new { @@class = "form-select" }) -->
+                    <select class="form-select" id="issuePriority" required>
+                        <option value="">Select Priority</option>
+                        <option value="1" selected>Low</option>
+                        <option value="2">Medium</option>
+                        <option value="3">High</option>
+                        <option value="4">Critical</option>
+                    </select>
+                </div>
+
+                <!-- 4. Status (IssueStatus Enum) -->
+                <div class="col-md-3 mb-3">
+                    <label for="issueStatus" class="form-label">Status</label>
+                    <!-- Razor Placeholder:@@Html.EnumDropDownListFor(model => model.Status, new { @@class = "form-select" }) -->
+                    <select class="form-select" id="issueStatus" required>
+                        <option value="">Select Status</option>
+                        <option value="1" selected>Todo</option>
+                        <option value="2">In Progress</option>
+                        <option value="3">In Review</option>
+                        <option value="4">Done</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ROW 2: Task Description (Description) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <label for="description" class="form-label">Task Description</label>
+                    <!-- Razor Placeholder: @@Html.TextAreaFor(model => model.Description, 5, 10, new { @@class = "form-control" }) -->
+                    <textarea class="form-control" id="description" rows="5" placeholder="Detailed description of the task..."></textarea>
+                </div>
+            </div>
+
+            <!-- ROW 3: Assigned User & Parent Issue (Sub Task) -->
+            <div class="row mb-4">
+
+                <!-- 5. Assigned User (AssignedUserId) -->
+                <div class="col-md-6 mb-3">
+                    <label for="assignedUserId" class="form-label">Assign to</label>
+                    <!-- Razor Placeholder: @@Html.DropDownListFor(model => model.AssignedUserId, (SelectList)ViewBag.Users, "Select Assignee", new { @@class = "form-select" }) -->
+                    <select class="form-select" id="assignedUserId">
+                        <option selected value="">Yash Ghori</option>
+                        <option value="1">Jane Doe</option>
+                        <option value="2">Alex Smith</option>
+                    </select>
+                </div>
+
+                <!-- 6. Parent Issue (ParentIssueId) - To create a Sub Task -->
+                <div class="col-md-6 mb-3">
+                    <label for="parentIssueId" class="form-label">Parent Issue (Sub Task of...)</label>
+                    <!-- Razor Placeholder: @@Html.DropDownListFor(model => model.ParentIssueId, (SelectList)ViewBag.AvailableIssues, "None (Primary Task/Epic)", new { @@class = "form-select" }) -->
+                    <select class="form-select" id="parentIssueId">
+                        <option selected value="">None (Primary Task/Epic)</option>
+                        <option value="101">Task-101: Implement Auth Logic</option>
+                        <option value="200">Epic-20: New User Dashboard</option>
+                        <option value="55">Bug-55: Login redirect broken</option>
+                    </select>
+                    <small class="form-text text-muted"><i class="bi bi-info-circle"></i> Select an existing task to make this a sub-task.</small>
+                </div>
+            </div>
+
+            <!-- ROW 4: Start Date & End Date -->
+            <div class="row mb-5">
+                <!-- 7. Task Start Date (StartedAt) -->
+                <div class="col-md-6 mb-3">
+                    <label for="startedAt" class="form-label">Task Start Date</label>
+                    <div class="input-group">
+                        <!-- Razor Placeholder: @@Html.TextBoxFor(model => model.StartedAt, "{0:yyyy-MM-dd}", new { @@class = "form-control", type = "date" }) -->
+                        <input type="date" class="form-control" id="startedAt" aria-label="Start Date" value="2025-12-04">
+                        <span class="input-group-text"><i class="bi bi-calendar-date"></i></span>
+                    </div>
+                </div>
+
+                <!-- 8. Task End Date (EndingAt) -->
+                <div class="col-md-6 mb-3">
+                    <label for="endingAt" class="form-label">Task End Date</label>
+                    <div class="input-group">
+                        <!-- Razor Placeholder: @@Html.TextBoxFor(model => model.EndingAt, "{0:yyyy-MM-dd}", new { @@class = "form-control", type = "date" }) -->
+                        <input type="date" class="form-control" id="endingAt" aria-label="End Date" value="2025-12-11">
+                        <span class="input-group-text"><i class="bi bi-calendar-date"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 5: Action Buttons (Right Aligned) -->
+            <div class="row">
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-check-circle-fill"></i> Create Issue
+                    </button>
+                    <button type="button" class="btn btn-danger">
+                        <i class="bi bi-trash-fill"></i> Delete Issue
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS Bundle (optional for forms, but good practice) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

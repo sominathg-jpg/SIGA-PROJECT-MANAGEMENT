@@ -1,6 +1,4 @@
-﻿
-
-@model SIGA_PROJECT_MANAGEMENT.ViewModels.RegisterViewModel
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.RegisterViewModel
 <div class="container-xxl py-4 p-md-5">
 
     @* --- PAGE HEADER: Title and Breadcrumb --- *@
@@ -34,7 +32,7 @@
                                 <label for="username" class="form-label">Username</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
-                                    <input type="text" class="form-control" id="username" asp-for="Name"  required>
+                                    <input type="text" class="form-control" id="username" asp-for="Name" required>
                                 </div>
                             </div>
 
@@ -43,7 +41,7 @@
                                 <label for="email" class="form-label">Email Address</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-envelope-at-fill"></i></span>
-                                    <input type="email" class="form-control"  asp-for="@Model.Email" >
+                                    <input type="email" class="form-control" asp-for="@Model.Email">
                                 </div>
                             </div>
 
@@ -52,7 +50,7 @@
                                 <label for="mobileNo" class="form-label">Mobile Number</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
-                                    <input type="tel" class="form-control" asp-for="MobileNo" >
+                                    <input type="tel" class="form-control" asp-for="MobileNo">
                                 </div>
                             </div>
 
@@ -61,7 +59,7 @@
                                 <label for="description" class="form-label">Description (Bio)</label>
                                 <textarea class="form-control" id="description" name="Description" rows="5">@Model.Description</textarea>
                                 <div class="form-text">
-                                   @Model.Description
+                                    @Model.Description
                                 </div>
                             </div>
                         </div>
@@ -120,7 +118,7 @@
                         @* File Upload (More user-friendly) *@
                         <div class="mb-3">
                             <label asp-for="File" class="form-label">Upload New Image</label>
-                            <input class="form-control" type="file" id="profilePicFile" name="ProfilePicFile">
+                            <input class="form-control" type="file" id="profilePicFile" asp-for="File">
                         </div>
 
                     </div>
@@ -138,6 +136,6 @@
         </div>
 
     </form>
-    
+
 
 </div>

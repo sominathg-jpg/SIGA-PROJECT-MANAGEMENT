@@ -118,6 +118,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             return View();
         }
 
+        // update profile page
         public async Task<IActionResult> UpdateProfile()
         {
 
@@ -201,9 +202,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             }
 
             TempData["SuccessMessage"] = "Profile updated successfully!";
-            return RedirectToAction("Index","DashBoard"); // Redirect to profile page
+            return RedirectToAction("Index", "DashBoard"); // Redirect to profile page
         }
-
     }
 }
 

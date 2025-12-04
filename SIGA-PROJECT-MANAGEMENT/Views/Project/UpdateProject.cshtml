@@ -1,0 +1,152 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.ProjectViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Project</title>
+
+    <!-- Google Font: Inter (Professional and modern) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+
+        .page-wrapper {
+            /* Very light gray background */
+            min-height: 90vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+        .login-card {
+            background-color: white;
+            padding: 3.5rem;
+            max-width: 450px; /* Constrain width for better readability */
+            width: 90%; /* Responsive width */
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); /* Subtle lift */
+        }
+
+        /* Form Controls */
+        .form-control {
+            border-radius: 6px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            height: auto;
+        }
+
+            .form-control:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 255);
+            }
+
+        /* Log In Button (Black/Dark mode style) */
+        .btn-login {
+            background-color: #1a1a1a;
+            border-color: #1a1a1a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+            .btn-login:hover {
+                background-color: #444;
+                border-color: #444;
+            }
+
+        /* Typography fixes for link contrast */
+        .link-muted {
+            color: #6c757d !important;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+            .link-muted:hover {
+                color: #007bff !important;
+            }
+    </style>
+</head>
+<body>
+
+
+    <div class="page-wrapper">
+
+        <div class="login-card">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-dark mb-1">Welcome!</h2>
+                <p class="text-muted">Update Your Project</p>
+            </div>
+
+            <form method="post" asp-controller="Project" asp-action="UpdateProject" enctype="multipart/form-data">
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+                @* name *@
+                <div class="mb-3">
+                    <label asp-for="ProjectTitle" class="form-label fw-semibold">Project Title</label>
+                    <input type="text" asp-for="ProjectTitle" class="form-control" placeholder="Enter your Project Name">
+                    <label class="text-danger" asp-validation-for="ProjectTitle"></label>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                    <input type="text" class="form-control" asp-for="Description" placeholder="Enter Description">
+                    <label class="text-danger" asp-validation-for="Description"></label>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="StartedAt" class="form-label fw-semibold">Starting Date</label>
+                    <input type="date" class="form-control" asp-for="StartedAt" placeholder="Strarting Date">
+                    <label class="text-danger" asp-validation-for="StartedAt"></label>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="@Model.EndingAt" class="form-label fw-semibold">Ending Date</label>
+                    <input type="date" class="form-control" asp-for="@Model.EndingAt" placeholder="Ending Date">
+                    <label class="text-danger" asp-validation-for="EndingAt"></label>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="OrgID" class="form-label fw-semibold">Organization</label>
+                    <select asp-for="OrgID" name="OrgId" class="form-select form-select-lg" asp-items="@Model.orgnizationslist">
+                        <option value="">-- Select Organization --</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="TeamID" class="form-label fw-semibold">Team</label>
+                    <select asp-for="TeamID" class="form-select form-select-lg" asp-items="@Model.teamList">
+                        <option value="">-- Select Team --</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="ProcessStatu" class="form-label fw-semibold">Status of the Project</label>
+                    <select asp-for="ProcessStatu" name="ProcessStatu" class="form-select form-select-lg" asp-items="@Model.statulist">
+                        <option value="">-- Select select Status --</option>
+                    </select>
+                </div>
+                @* current login usere *@
+                <div class="mb-3">
+                    @* <label asp-for="OwnerID" class="form-label fw-semibold">Project Title</label> *@
+                    <input type="text" asp-for="OwnerID" class="form-control" readonly hidden>
+
+                </div>
+                <!-- Submit Button -->
+                <div class="d-grid gap-2 mb-4">
+                    <button type="submit" class="btn btn-login text-white">
+                        Update Project
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3-0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

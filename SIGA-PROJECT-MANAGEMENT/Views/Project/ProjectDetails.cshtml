@@ -1,0 +1,350 @@
+﻿@model SIGA_PROJECT_MANAGEMENT.ViewModels.ProjectViewModel
+@{
+    ViewData["Title"] = "Project Details - Alpha Redesign";
+
+    // --- DUMMY DATA SIMULATION (Replacing Database Calls) ---
+    var project = new
+    {
+        Id = 101,
+        Name = "Alpha Platform Redesign",
+        Description = "A complete overhaul of the legacy customer portal to improve UX/UI, migrate to cloud infrastructure, and implement new security standards.",
+        StartDate = new DateTime(2025, 1, 15),
+        EndDate = new DateTime(2025, 6, 30),
+        Status = "Active",
+        Progress = 65, // Percentage
+        Issues = new { Total = 42, Resolved = 30, Pending = 12 }
+    };
+
+    // Team Members Dummy Data
+    var teamMembers = new[] {
+        new { Name = "Alice Johnson", Role = "Project Manager", Initials = "AJ" },
+        new { Name = "Bob Smith", Role = "Lead Developer", Initials = "BS" },
+        new { Name = "Charlie Davis", Role = "UI/UX Designer", Initials = "CD" },
+        new { Name = "Diana Prince", Role = "QA Engineer", Initials = "DP" }
+    };
+
+    // Chart Data (For JavaScript injection)
+    var taskStats = new
+    {
+        Todo = 10,
+        InProgress = 5,
+        Testing = 3,
+        InReview = 4,
+        Done = 20
+    };
+}
+
+@{
+    string statusText = Model.ProcessStatu == 1
+        ? "Active"
+        : (Model.ProcessStatu == 2 ? "On Hold" : "Pending");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eaeaea;
+            font-weight: 600;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #e9ecef;
+            color: #495057;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Stat Cards Styling */
+        .stat-card {
+            border-left: 4px solid;
+        }
+
+        .stat-total {
+            border-color: #0d6efd;
+        }
+
+        .stat-resolved {
+            border-color: #198754;
+        }
+
+        .stat-pending {
+            border-color: #dc3545;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container py-4">
+
+        <!-- Page Header & Actions -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">@Model.ProjectTitle</h2>
+                <span class="badge rounded-pill bg-success mt-2">@statusText</span>
+            </div>
+            <div class="d-flex gap-2">
+                <!-- Update Button -->
+
+
+                <a asp-action="UpdateProject" asp-route-id="@Model.ProjectId" asp-controller="Project" class="btn btn-dark rounded p-2">
+                    <i class="bi bi-pencil-square"></i> Update
+                </a>
+                <!-- Delete Button (with confirmation logic usually attached) -->
+                <a asp-action="ProjectDelete" asp-route-id="@Model.ProjectId" asp-controller="Project" class="btn btn-danger rounded p-2">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- LEFT COLUMN: Details & Chart -->
+            <div class="col-lg-8">
+
+                <!-- Project Overview Card -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Project Overview</span>
+                        <small class="text-muted">ID:  @Model.ProjectId</small>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text text-muted">@Model.Description</p>
+
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-uppercase text-secondary small">Timeline</h6>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-calendar-check me-2"></i>Start Date:</span>
+                                    <span class="fw-semibold">@Model.StartedAt</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-calendar-x me-2"></i>End Date:</span>
+                                    <span class="fw-semibold">@Model.EndingAt</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3 mt-md-0">
+                                <h6 class="fw-bold text-uppercase text-secondary small">Total Work Done</h6>
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                                         role="progressbar"
+                                         style="width: @project.Progress%;"
+                                         aria-valuenow="@project.Progress" aria-valuemin="0" aria-valuemax="100">
+                                        @project.Progress%
+                                    </div>
+                                </div>
+                                <div class="mt-2 small text-muted text-end">Target completion on schedule</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task Status Chart Card -->
+                <div class="card">
+                    <div class="card-header">
+                        Task Breakdown & Status
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-7">
+                                <div class="chart-container">
+                                    <canvas id="projectStatusChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-circle-fill text-primary small me-2"></i>To Do</span>
+                                        <span class="badge bg-light text-dark rounded-pill">@taskStats.Todo</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-circle-fill text-warning small me-2"></i>In Progress</span>
+                                        <span class="badge bg-light text-dark rounded-pill">@taskStats.InProgress</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-circle-fill text-danger small me-2"></i>Testing</span>
+                                        <span class="badge bg-light text-dark rounded-pill">@taskStats.Testing</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-circle-fill text-info small me-2"></i>In Review</span>
+                                        <span class="badge bg-light text-dark rounded-pill">@taskStats.InReview</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-circle-fill text-success small me-2"></i>Done</span>
+                                        <span class="badge bg-light text-dark rounded-pill">@taskStats.Done</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Issues & Team -->
+            <div class="col-lg-4">
+
+                <!-- Issue Stats -->
+                <div class="card">
+                    <div class="card-header">Issue Tracker</div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <div class="p-3 bg-light rounded stat-card stat-total d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="mb-0 fw-bold">@project.Issues.Total</h4>
+                                        <small class="text-muted">Total Issues</small>
+                                    </div>
+                                    <i class="bi bi-bug fs-1 text-secondary opacity-25"></i>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded stat-card stat-resolved">
+                                    <h4 class="mb-0 fw-bold text-success">@project.Issues.Resolved</h4>
+                                    <small class="text-muted">Resolved</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded stat-card stat-pending">
+                                    <h4 class="mb-0 fw-bold text-danger">@project.Issues.Pending</h4>
+                                    <small class="text-muted">Pending</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Members -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Team Members</span>
+                        <button class="btn btn-sm btn-link text-decoration-none">+ Add</button>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        @foreach (var member in Model.members)
+                        {
+                            <div class="list-group-item d-flex align-items-center">
+                                <div class="avatar-circle">@member.FullName[0].ToString()</div>
+                                <div class="flex-grow-1 ms-2">
+                                    <h6 class="mb-0">@member.FullName</h6>
+                                    <small class="text-muted">@member.Role</small>
+                                </div>
+                                <a href="#" class="text-muted"><i class="bi bi-three-dots-vertical"></i></a>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Meta Info -->
+                <div class="card bg-light">
+                    <div class="card-body small text-muted">
+                        <p class="mb-1">Created: Dec 10, 2024</p>
+                        <p class="mb-0">Last Updated: 2 hours ago by <span class="fw-bold">Admin</span></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Wait for document to load
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('projectStatusChart').getContext('2d');
+
+            // Data injected from C# View model
+            const chartData = {
+                labels: ['To Do', 'In Progress', 'Testing', 'In Review', 'Done'],
+                datasets: [{
+                    data: [
+                        @taskStats.Todo,
+                        @taskStats.InProgress,
+                        @taskStats.Testing,
+                        @taskStats.InReview,
+                        @taskStats.Done
+                    ],
+                    backgroundColor: [
+                        '#0d6efd', // Blue (Primary) - To Do
+                        '#ffc107', // Yellow (Warning) - In Progress
+                        '#dc3545', // Red (Danger) - Testing
+                        '#0dcaf0', // Cyan (Info) - In Review
+                        '#198754'  // Green (Success) - Done
+                    ],
+                    borderWidth: 1,
+                    hoverOffset: 4
+                }]
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // We are using a custom list legend in HTML
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    let value = context.raw;
+                                    let total = context.chart._metasets[context.datasetIndex].total;
+                                    let percentage = Math.round((value / total) * 100) + '%';
+                                    return label + value + ' tasks (' + percentage + ')';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%' // Makes the donut ring thinner
+                }
+            };
+
+            new Chart(ctx, config);
+        });
+    </script>
+
+</body>
+</html>

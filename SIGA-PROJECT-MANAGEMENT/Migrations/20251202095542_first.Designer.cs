@@ -12,8 +12,8 @@ using SIGA_PROJECT_MANAGEMENT.Data;
 namespace SIGA_PROJECT_MANAGEMENT.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251110063502_Initital")]
-    partial class Initital
+    [Migration("20251202095542_first")]
+    partial class first
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -173,6 +173,9 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<DateTime>("CreateAtDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -183,6 +186,11 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFirstLogin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<DateTime>("LastLoginDate")
                         .HasColumnType("datetime2");
 
@@ -191,6 +199,9 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MobileNo")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -212,14 +223,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<string>("ProfilePic")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Role")
-                        .HasColumnType("int");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("TeamId")
-                        .HasColumnType("int");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -237,8 +242,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
-
-                    b.HasIndex("TeamId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -307,6 +310,9 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReportedUserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -323,6 +329,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     b.HasIndex("ParentIssueId");
 
+                    b.HasIndex("ProjectId");
+
                     b.HasIndex("ReportedUserId");
 
                     b.ToTable("Issues");
@@ -336,7 +344,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("CreateAt")
+                    b.Property<DateTime?>("CreateAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
@@ -348,17 +356,14 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     b.Property<string>("OwnerID")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProfilePic")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ProjectOwnerId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectOwnerId");
+                    b.HasIndex("OwnerID");
 
                     b.ToTable("Organizations");
                 });
@@ -385,15 +390,18 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int>("ProcessStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProjectTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("TeamID")
                         .HasColumnType("int");
-
-                    b.Property<string>("TeamName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -406,7 +414,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.ToTable("Projects");
                 });
 
-            modelBuilder.Entity("Team", b =>
+            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Team", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -456,12 +464,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TeamMemberID"));
 
-                    b.Property<DateTime>("JoinedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("TeamID")
                         .HasColumnType("int");
@@ -530,15 +538,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", b =>
-                {
-                    b.HasOne("Team", "Team")
-                        .WithMany()
-                        .HasForeignKey("TeamId");
-
-                    b.Navigation("Team");
-                });
-
             modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Comment", b =>
                 {
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Issue", "Issue")
@@ -563,12 +562,18 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "AssignedUser")
                         .WithMany()
                         .HasForeignKey("AssignedUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Issue", "ParentIssue")
                         .WithMany("SubTasks")
                         .HasForeignKey("ParentIssueId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Project", "Project")
+                        .WithMany("Issues")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "ReportedUser")
                         .WithMany()
@@ -580,16 +585,20 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     b.Navigation("ParentIssue");
 
+                    b.Navigation("Project");
+
                     b.Navigation("ReportedUser");
                 });
 
             modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Organization", b =>
                 {
-                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "ProjectOwner")
+                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "Owner")
                         .WithMany()
-                        .HasForeignKey("ProjectOwnerId");
+                        .HasForeignKey("OwnerID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("ProjectOwner");
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Project", b =>
@@ -606,7 +615,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Team", "Team")
+                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Team", "Team")
                         .WithMany("Projects")
                         .HasForeignKey("TeamID")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -619,7 +628,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Navigation("Team");
                 });
 
-            modelBuilder.Entity("Team", b =>
+            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Team", b =>
                 {
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Organization", "Organization")
                         .WithMany("Teams")
@@ -629,7 +638,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
                     b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.ApplicationUser", "Owner")
                         .WithOne("OwnedTeam")
-                        .HasForeignKey("Team", "OwnerID")
+                        .HasForeignKey("SIGA_PROJECT_MANAGEMENT.Models.Team", "OwnerID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -640,7 +649,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
 
             modelBuilder.Entity("TeamMember", b =>
                 {
-                    b.HasOne("Team", "Team")
+                    b.HasOne("SIGA_PROJECT_MANAGEMENT.Models.Team", "Team")
                         .WithMany("TeamMembers")
                         .HasForeignKey("TeamID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -681,7 +690,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Migrations
                     b.Navigation("Teams");
                 });
 
-            modelBuilder.Entity("Team", b =>
+            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Project", b =>
+                {
+                    b.Navigation("Issues");
+                });
+
+            modelBuilder.Entity("SIGA_PROJECT_MANAGEMENT.Models.Team", b =>
                 {
                     b.Navigation("Projects");
 

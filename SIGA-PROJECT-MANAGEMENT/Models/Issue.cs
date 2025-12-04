@@ -32,21 +32,30 @@
         public DateTime StartedAt { get; set; } = DateTime.Now;
         public DateTime EndingAt { get; set; } = DateTime.Now;
 
-
+        // ----- Comments -----
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
-       public IssueStatus Status { get; set; }= IssueStatus.Todo;
-       public IssuePriority Priority { get; set; }= IssuePriority.Low;
-       public IssueType IssueType { get; set; }= IssueType.Task;
+
+        // ----- Enums -----
+        public IssueStatus Status { get; set; } = IssueStatus.Todo;
+        public IssuePriority Priority { get; set; } = IssuePriority.Low;
+        public IssueType IssueType { get; set; } = IssueType.Task;
+
+        // ----- Reported User -----
         public string ReportedUserId { get; set; }
         public ApplicationUser ReportedUser { get; set; }
 
-        // 👇 Foreign key to the user who is assigned/responsible
+        // ----- Assigned User -----
         public string? AssignedUserId { get; set; }
         public ApplicationUser? AssignedUser { get; set; }
 
-        // Optional self-reference for subtasks
+        // ----- Parent Issue (self-reference) -----
         public int? ParentIssueId { get; set; }
         public Issue? ParentIssue { get; set; }
         public ICollection<Issue> SubTasks { get; set; } = new List<Issue>();
+
+        // ----- Project -----
+        public int ProjectId { get; set; }
+        public Project Project { get; set; }
     }
+
 }

@@ -9,7 +9,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces
         public Task<string> DeleteTeam(int teamId);
         public Task<Team> GetTeamByID(int teamId);
         public Task<List<Team>> SelectTeamsByUserId(string userId);
-        public Task<string> UpdateTeam(int id,TeamViewModel team);
+        public Task<List<Team>> GetTeams();
+        public Task<string> UpdateTeam(int id, TeamViewModel team);
         public Task<string> AddMember(string userId, string role, int teamId);
         public Task<string> ChnageVisibility(Vicibility vicibility);
     }

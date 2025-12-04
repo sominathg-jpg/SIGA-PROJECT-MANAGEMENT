@@ -1,54 +1,48 @@
-﻿@{
-    ViewData["Title"] = "Projects";
-}
+﻿@model List<Project>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Organization</title>
+    <title>Projects</title>
 </head>
 <body>
-
-
-
-
-    <div class="container-fluid py-4">
+<div class="container-fluid py-4">
         <div class="row mb-4 align-items-center">
             <div class="col-6">
                 <h2 class="mb-0">Projects</h2>
             </div>
             <div class="col-6 text-end">
-                <a asp-controller="Project" asp-action="Create" class="btn btn-outline-dark rounded-5 btn-sm px-3 py-2">Create Project</a>
+                <a asp-controller="Project" asp-action="AddProject" class="btn btn-outline-dark rounded-5 btn-sm px-3 py-2">Create Project</a>
             </div>
         </div>
 
         <hr class="my-4">
-         @if (Model != null && Model.Any())
+         @if (Model != null )
         {
             <div class="row g-4">
                 @{
-                    for (int i = 0; i < 6; i++)
+                    foreach(var item in Model)
                     {
                         <div class="col-lg-4 col-md-6">
                             <div class="card shadow-sm h-100">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-start mb-3">
-                                        <h5 class="card-title fw-bold text-dark">Adoddle</h5>
-                                        <span class="badge bg-success-subtle text-success py-2 px-3 rounded-pill fw-semibold">Completed</span>
+                                        <h5 class="card-title fw-bold text-dark">@item.ProjectTitle.ToUpper()</h5>
+                                        <span class="badge bg-success-subtle text-success py-2 px-3 rounded-pill fw-semibold">@item.ProcessStatus</span>
                                     </div>
                                     <p class="card-text text-muted small">
                                         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
                                     </p>
                                     <p class="card-text mt-3 mb-3">
-                                        <span class="text-danger fw-semibold">Deadline: 05 APRIL 2023</span>
+                                        <span class="text-danger fw-semibold">Deadline: @item.EndingAt</span>
                                     </p>
 
                                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-group me-3">
-                                                <img src="https://via.placeholder.com/30/1e90ff/ffffff?text=U1" class="rounded-circle border border-white" style="width: 30px; height: 30px; margin-left: -5px;" alt="User 1">
-                                                <img src="https://via.placeholder.com/30/ff6347/ffffff?text=U2" class="rounded-circle border border-white" style="width: 30px; height: 30px; margin-left: -15px;" alt="User 2">
+                                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsLjDIVLaABp4tmOgptEIntFOH1c0tETGNTA&s" class="rounded-circle border border-white" style="width: 30px; height: 30px; margin-left: -5px;" alt="User 1">
+                                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC_HM2VOzrNBMVCzArdf1yXviM5W60uJCMZLSJSv5lAu80VcB73Ug62JbQTPVByfbZRcc&usqp=CAU" class="rounded-circle border border-white" style="width: 30px; height: 30px; margin-left: -15px;" alt="User 2">
                                                 <img src="https://via.placeholder.com/30/3cb371/ffffff?text=U3" class="rounded-circle border border-white" style="width: 30px; height: 30px; margin-left: -15px;" alt="User 3">
                                                 <span class="badge bg-secondary rounded-circle border border-white p-2" style="width: 30px; height: 30px; margin-left: -15px;">+2</span>
                                             </div>

@@ -125,10 +125,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
 
             return "Team is Updated!";
 
-
-
-
-
         }
         public Task<string> ChnageVisibility(Vicibility vicibility)
         {
@@ -142,6 +138,10 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
         {
             return await _applicationDbContext.Teams.Where(team => team.Id == teamId).FirstOrDefaultAsync();
         }
+        public async Task<List<Team>> GetTeams()
+        {
 
+            return await _applicationDbContext.Teams.ToListAsync();
+        }
     }
 }

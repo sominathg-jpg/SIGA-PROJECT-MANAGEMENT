@@ -88,6 +88,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
             return organization;
         }
 
+        public async Task<List<Organization>> GetOrganizations()
+        {
+            List<Organization> organizations = await _context.Organizations.ToListAsync();
+            return organizations;
+        }
 
+      
     }
 }

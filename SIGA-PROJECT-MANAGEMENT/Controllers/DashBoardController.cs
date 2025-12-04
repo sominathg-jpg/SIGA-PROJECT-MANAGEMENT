@@ -14,21 +14,28 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         private readonly IOrganization _organization;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ITeam _team;
-        public DashBoardController(UserManager<ApplicationUser> userManager, IOrganization organization, ITeam team)
+        private readonly IProject _project;
+        public DashBoardController(UserManager<ApplicationUser> userManager, IOrganization organization, ITeam team, IProject project)
         {
             _userManager = userManager;
             _organization = organization;
             _team = team;
+            _project = project;
         }
-
-
         public IActionResult Index()
         {
             return View();
         }
-        public IActionResult Project()
+        // return the project that are available in the db
+        public async Task<IActionResult> Project()
         {
-            return PartialView("_Project");
+            var user = await _userManager.GetUserAsync(User);
+            List<Project> projects = await _project.GetProjectByUserID(user.Id);
+            foreach (var item in projects)
+            {
+                item.ProjectOwner = await _userManager.FindByIdAsync(item.OwnerID);
+            }
+            return PartialView("_Project", projects);
         }
 
         public async Task<IActionResult> Team()
@@ -50,6 +57,26 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             var user = await _userManager.GetUserAsync(User);
             return PartialView("_Profile", user);
         }
+        public async Task<IActionResult> Pannel()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            var projects = await _project.GetProjectByUserID(user.Id);
+
+
+            var projects2 = projects.Select(p => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = p.Id.ToString(),
+                Text = p.ProjectTitle
+            }).ToList();
+
+            PannelViewModel model = new PannelViewModel
+            {
+                projectlist = projects2,
+            };
+
+            return PartialView("_Pannel", model);
+        }
 
         public async Task<IActionResult> Organization()
         {
@@ -58,5 +85,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
 
             return PartialView("_Organization", oranizations);
         }
+
     }
 }
