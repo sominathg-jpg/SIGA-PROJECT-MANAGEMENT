@@ -92,7 +92,7 @@
                         <small class="text-uppercase text-muted">Created On</small>
                         <p class="fs-5 fw-semibold mb-0 text-primary-dark">
                             <i class="bi bi-calendar-check me-1"></i>
-                            @(Model.CreateAt.HasValue? Model.CreateAt.Value.ToShortDateString() : "N/A")
+                            @(Model.CreateAt ==null ? Model.CreateAt.ToShortDateString() : "N/A")
                         </p>
                     </div>
                 </div>

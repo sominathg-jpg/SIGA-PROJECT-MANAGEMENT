@@ -33,6 +33,18 @@ namespace SIGA_PROJECT_MANAGEMENT.Data
                 .HasForeignKey(p => p.OrgID)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Organization>()
+          .HasMany(o => o.Users)
+          .WithOne(u => u.Organization)
+          .HasForeignKey(u => u.OrganizationId)
+          .OnDelete(DeleteBehavior.SetNull);
+
+            // 2️⃣ One-to-one: Organization -> Owner
+            modelBuilder.Entity<Organization>()
+                .HasOne(o => o.Owner)
+                .WithMany()
+                .HasForeignKey(o => o.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Team>()
                 .HasOne(t => t.Owner)

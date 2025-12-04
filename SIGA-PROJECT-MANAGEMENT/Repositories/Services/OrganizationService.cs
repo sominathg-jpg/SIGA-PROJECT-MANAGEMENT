@@ -45,7 +45,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
 
         public async Task<List<Organization>> GetOrganizationByUserrId(string id)
         {
-            List<Organization> organizations = await _context.Organizations.Where(o => o.OwnerID == id).ToListAsync();
+            List<Organization> organizations = await _context.Organizations.Where(o => o.OwnerId == id).ToListAsync();
             return organizations;
         }
 
@@ -72,11 +72,20 @@ namespace SIGA_PROJECT_MANAGEMENT.Repositories.Services
                 {
                     organization1.ProfilePic = organization.FilePath;
                 }
-
+                if (organization.Subcriptionexpiration != null)
+                {
+                    organization1.SubscriptionExpires = organization.Subcriptionexpiration;
+                }
+                if (organization.subscriptionPlan != null)
+                {
+                    organization1.SubscriptionPlan = organization.subscriptionPlan;
+                }
                 await _context.Organizations.Where(c => c.Id == id).ExecuteUpdateAsync(org =>
                 org.SetProperty(p => p.OrganizationName, organization1.OrganizationName)
                 .SetProperty(p => p.Description, organization1.Description)
                 .SetProperty(p => p.ProfilePic, organization1.ProfilePic)
+                .SetProperty(p => p.SubscriptionPlan, organization1.SubscriptionPlan)
+                .SetProperty(p => p.SubscriptionExpires, organization1.SubscriptionExpires)
                 );
                 await _context.SaveChangesAsync();
                 return "Organization Update SuccessFully";

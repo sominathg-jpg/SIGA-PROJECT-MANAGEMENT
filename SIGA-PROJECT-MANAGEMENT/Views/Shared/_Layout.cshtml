@@ -1,8 +1,12 @@
 ﻿@using SIGA_PROJECT_MANAGEMENT.Models
 @using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
+@{
+    var plan = ViewBag.SubscriptionPlan ?? "Starter";
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -10,49 +14,46 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SIGA_PROJECT_MANAGEMENT</title>
-    <script type="importmap"></script>
+
+    <!-- Bootstrap & Icons -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SIGA_PROJECT_MANAGEMENT.styles.css" asp-append-version="true" />
-    <!-- Bootstrap icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- Toastr CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8;
             margin: 0;
             padding: 0;
-            box-sizing:border-box;
-
-            background-color: #f8f8f8;
+            box-sizing: border-box;
         }
-    </style>
-    <style>
-        /* Navigation Styles */
+
+        /* Navbar */
         .navbar {
-          
             transition: all 0.3s ease;
         }
 
         .navbar-brand {
             color: #000 !important;
             font-weight: 800;
-            transition: all 0.3s ease;
         }
 
             .navbar-brand:hover {
                 color: #6c757d !important;
             }
 
-            .navbar-brand i {
-                color: #000;
-            }
-
         .navbar-nav .nav-link {
             color: #000;
             font-weight: 500;
-            transition: all 0.3s ease;
             position: relative;
+            transition: all 0.3s ease;
         }
 
             .navbar-nav .nav-link::after {
@@ -63,20 +64,12 @@
                 width: 0;
                 height: 2px;
                 background: #000;
-                transition: all 0.3s ease;
                 transform: translateX(-50%);
+                transition: all 0.3s ease;
             }
 
-            .navbar-nav .nav-link:hover {
-                color: #000;
-            }
-
-                .navbar-nav .nav-link:hover::after {
-                    width: 80%;
-                }
-
-            .navbar-nav .nav-link i {
-                font-size: 0.9rem;
+            .navbar-nav .nav-link:hover::after {
+                width: 80%;
             }
 
         /* User Avatar */
@@ -89,318 +82,182 @@
             background: #f8f9fa;
             border: 2px solid #000;
             border-radius: 50%;
+            position: relative;
             font-size: 1.2rem;
             color: #000;
         }
 
-        .dropdown-toggle::after {
-            margin-left: 8px;
+        /* Crown Animation */
+        .crown-icon {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.9rem;
+            animation: crownBounceFade 1.5s infinite;
         }
-
-        /* Dropdown Menu */
-        .dropdown-menu {
-            border-radius: 12px;
-            padding: 10px;
-            margin-top: 10px;
-            min-width: 220px;
-            animation: dropdownFade 0.3s ease;
-        }
-
-        @@keyframes dropdownFade {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-
-            to {
-                opacity: 1;
+        @@keyframes crownBounceFade {
+            0% {
                 transform: translateY(0);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
             }
         }
 
-        .dropdown-item {
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.2s ease;
+        /* Subscription Badge */
+        .subscription-badge {
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 5px 10px;
+            margin-left: 10px;
         }
 
-            .dropdown-item:hover {
-                background: #f8f9fa;
-                color: #000;
-                transform: translateX(5px);
-            }
+        .starter {
+            background-color: #6c757d;
+            color: #fff;
+        }
 
-            .dropdown-item i {
-                font-size: 1rem;
-            }
-
-        /* Buttons */
-        .btn-outline-dark {
-            border: 2px solid #000;
+        .professional {
+            background-color: #ffc107;
             color: #000;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.3s ease;
         }
 
-            .btn-outline-dark:hover {
-                background: #000;
-                border-color: #000;
-                color: white;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            }
-
-        .btn-dark {
-            background: #000;
-            border: 2px solid #000;
-            color: white;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.3s ease;
+        .enterprise {
+            background-color: #ffc107;
+            color: #000;
+            
         }
 
-            .btn-dark:hover {
-                background: #333;
-                border-color: #333;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            }
-
-        /* Mobile Responsive */
-        @@media (max-width: 991.98px) {
-            .navbar-nav {
-                padding: 20px 0;
-            }
-
-                .navbar-nav .nav-link {
-                    padding: 12px 0;
-                }
-
-                    .navbar-nav .nav-link::after {
-                        display: none;
-                    }
-
-            .user-avatar {
-                margin-bottom: 10px;
-            }
-
-            .btn-outline-dark,
-            .btn-dark {
-                width: 100%;
-                margin-top: 10px;
-            }
-        }
-
-        /* Sticky Navbar Effect */
+        /* Sticky Navbar Shadow */
         .navbar.scrolled {
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
         }
-
-        .custom-toast {
-            position: fixed !important;
-            top: 20px !important;
-            right: 20px !important;
-            background: #000 !important;
-            color: #fff !important;
-            padding: 15px 25px !important;
-            border-radius: 10px !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
-            z-index: 9999 !important;
-            font-weight: 600 !important;
-            font-size: 16px !important;
-        }
-
     </style>
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
-    <!-- ✅ Toastr CSS -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
-
-    <!-- ✅ Bootstrap (if not added already) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top m-0 p-0">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
             <div class="container">
                 <!-- Brand -->
-                <a class="navbar-brand fw-bold d-flex align-items-center"  asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-kanban-fill me-2" style="font-size: 1.5rem;"></i>
-                    <span style="font-size: 1.5rem; letter-spacing: 1px;">SIGA</span>
+                <a class="navbar-brand fw-bold d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-kanban-fill me-2" style="font-size:1.5rem;"></i> SIGA
                 </a>
 
                 <!-- Toggler -->
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
                         aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <!-- Navbar content -->
+                <!-- Navbar Links -->
                 <div class="collapse navbar-collapse" id="navbarMain">
-                    <!-- Center Navigation Links -->
                     <ul class="navbar-nav mx-auto">
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold px-3" asp-controller="Home" asp-action="Index" >
-                                <i class="bi bi-star me-1"></i> Features
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold px-3" asp-controller="Home" asp-action="Index"  >
-                                <i class="bi bi-tag me-1"></i> Pricing
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold px-3" asp-controller="Home" asp-action="Index" >
-                                <i class="bi bi-lightbulb me-1"></i> How It Works
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link fw-semibold px-3" asp-controller="Home" asp-action="Index" >
-                                <i class="bi bi-envelope me-1"></i> Contact
-                            </a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-star me-1"></i> Features</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-tag me-1"></i> Pricing</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-lightbulb me-1"></i> How It Works</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-envelope me-1"></i> Contact</a></li>
                     </ul>
 
-                    <!-- Right side (Auth section) -->
+                    <!-- Right side (User/Guest) -->
                     <ul class="navbar-nav align-items-center">
                         @if (SignInManager.IsSignedIn(User))
                         {
-                            <!-- User Dropdown -->
+                            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                           
+
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold" href="#" id="userDropdown"
-                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold" href="#" id="userDropdown" data-bs-toggle="dropdown">
                                     <div class="user-avatar me-2">
                                         <i class="bi bi-person-circle"></i>
+                                        @if (plan == "Professional" || plan == "Enterprise")
+                                        {
+                                            <i class="bi bi-award-fill crown-icon @(plan.ToLower())"></i>
+                                        }
                                     </div>
                                     <span>@UserManager.GetUserName(User)</span>
                                 </a>
-                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userDropdown">
-                                    <li>
-                                        <a class="dropdown-item py-2" asp-action="Profile" asp-controller="DashBoard">
-                                            <i class="bi bi-person me-2"></i> Profile
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item py-2" href="#">
-                                            <i class="bi bi-gear me-2"></i> Settings
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item py-2" asp-action="Index" asp-controller="DashBoard">
-                                            <i class="bi bi-kanban me-2"></i> Dashboard
-                                        </a>
-                                    </li>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    <li><a class="dropdown-item" asp-action="Profile" asp-controller="DashBoard"><i class="bi bi-person me-2"></i> Profile</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i> Settings</a></li>
+                                    <li><a class="dropdown-item" asp-action="Index" asp-controller="DashBoard"><i class="bi bi-kanban me-2"></i> Dashboard</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form asp-controller="Account" asp-action="Logout" method="post">
-                                            <button type="submit" class="dropdown-item py-2 text-danger">
-                                                <i class="bi bi-box-arrow-right me-2"></i> Logout
-                                            </button>
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Logout</button>
                                         </form>
                                     </li>
                                 </ul>
                             </li>
+
+                            <li class="nav-item">
+                                <span class="subscription-badge @(plan.ToLower())">@plan</span>
+                            </li>
                         }
                         else
                         {
-                            <li class="nav-item me-2">
-                                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark px-4 py-2 fw-semibold">
-                                    <i class="bi bi-box-arrow-in-right me-1"></i> Login
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a asp-controller="Account" asp-action="Register" class="btn btn-dark px-4 py-2 fw-semibold">
-                                    <i class="bi bi-person-plus me-1"></i> Get Started
-                                </a>
-                            </li>
+                            <li class="nav-item me-2"><a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark px-4 py-2 fw-semibold"><i class="bi bi-box-arrow-in-right me-1"></i> Login</a></li>
+                            <li class="nav-item"><a asp-controller="Account" asp-action="Register" class="btn btn-dark px-4 py-2 fw-semibold"><i class="bi bi-person-plus me-1"></i> Get Started</a></li>
                         }
                     </ul>
                 </div>
             </div>
         </nav>
 
-       
         <script>
-            // Add scrolled class on scroll for additional effects
+            // Navbar shadow on scroll
             window.addEventListener('scroll', function() {
                 const navbar = document.querySelector('.navbar');
-                if (window.scrollY > 50) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
+                if (window.scrollY > 50) navbar.classList.add('scrolled');
+                else navbar.classList.remove('scrolled');
             });
         </script>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-   
+    <!-- Scripts -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <!-- ✅ jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <!-- ✅ Bootstrap JS (optional, for UI) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ✅ Toastr JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    @await RenderSectionAsync("Scripts", required: false)
     <script>
         toastr.options = {
             "closeButton": true,
-            "debug": false,
-            "newestOnTop": true,
             "progressBar": true,
             "positionClass": "toast-top-right",
-            "preventDuplicates": false,
-            "onclick": null,
             "showDuration": "2000",
             "hideDuration": "1000",
-            "timeOut": "5000",
-            "extendedTimeOut": "1000",
-            "showEasing": "swing",
-            "hideEasing": "linear",
-            "showMethod": "fadeIn",
-            "hideMethod": "fadeOut"
+            "timeOut": "5000"
         };
-    </script>
-    <script>
-        $(document).ready(function () {
 
-            @* ✅ SUCCESS *@
+        $(document).ready(function () {
             @if (TempData["SuccessMessage"] != null)
             {
-                    <text >toastr.success('@TempData["SuccessMessage"]');</text>
+                    <text>toastr.success('@TempData["SuccessMessage"]');</text>
             }
-
-            @* ❌ ERROR *@
             @if (TempData["ErrorMessage"] != null)
             {
                     <text>toastr.error('@TempData["ErrorMessage"]');</text>
             }
-
-            @* ⚠️ WARNING *@
             @if (TempData["WarningMessage"] != null)
             {
                     <text>toastr.warning('@TempData["WarningMessage"]');</text>
             }
-
-            @* ℹ️ INFO *@
-            @if (TempData["InfoMessage"] != null)
-            {
-                    <text>toastr.info('@TempData["InfoMessage"]');</text>
-            }
         });
     </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -9,6 +9,7 @@
         public IFormFile? File { get; set; }
 
         public string? FilePath { get; set; }
-
+        public string? subscriptionPlan { get; set; }
+        public DateTime? Subcriptionexpiration { get; set; }
     }
 }

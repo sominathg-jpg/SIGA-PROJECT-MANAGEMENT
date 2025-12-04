@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Identity.Client;
 using SIGA_PROJECT_MANAGEMENT.Models;
 using SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces;
 using SIGA_PROJECT_MANAGEMENT.ViewModels;
@@ -54,7 +55,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
                     OrganizationName = model.OrganizationName,
                     Description = model.Description,
                     ProfilePic = filePath,
-                    OwnerID = user.Id,
+                    OwnerId = user.Id,
                     Owner = user
                 };
                 try
@@ -75,7 +76,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         public async Task<ActionResult> Details(int id)
         {
             Organization organization = await _organization.GetOrganizationById(id);
-            organization.Owner = await _userManager.FindByIdAsync(organization.OwnerID);
+            organization.Owner = await _userManager.FindByIdAsync(organization.OwnerId);
             return View(organization);
         }
         // update Form
@@ -118,6 +119,11 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             string result = await _organization.DeleteOrganization(id);
             TempData["SuccessMessage"] = result;
             return RedirectToAction("Index", "Dashboard");
+        }
+
+        public IActionResult Subscription()
+        {
+            return View(); 
         }
     }
 }

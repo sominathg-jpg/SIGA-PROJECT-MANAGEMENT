@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SIGA_PROJECT_MANAGEMENT.Models;
 using SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces;
+using SIGA_PROJECT_MANAGEMENT.Repositories.Services;
 using SIGA_PROJECT_MANAGEMENT.ViewModels;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace SIGA_PROJECT_MANAGEMENT.Controllers
 {
@@ -22,8 +25,12 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             _team = team;
             _project = project;
         }
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var org =await _organization.GetOrganizationByUserrId(userId);
+
+            ViewBag.SubscriptionPlan = org[0]?.SubscriptionPlan ?? "Starter";
             return View();
         }
         // return the project that are available in the db

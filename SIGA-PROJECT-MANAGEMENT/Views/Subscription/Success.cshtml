@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Payment Successful";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+
+    <!-- Bootstrap CSS v5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons (although custom animation is used, including for consistency) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        /* Ensure the body takes full viewport height for perfect centering */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #e9ecef; /* Light gray background */
+        }
+
+        /* Container for absolute centering */
+        .full-screen-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Card style for the message box */
+        .success-card {
+            background-color: white;
+            padding: 40px 60px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+        }
+
+        /* Custom Checkmark Animation Styles */
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 5px solid #4caf50; /* Slightly thicker border */
+            position: relative;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; /* Spring effect for pop */
+            margin-bottom: 20px;
+        }
+
+            .checkmark::after {
+                content: '';
+                position: absolute;
+                left: 30px; /* Adjusted position */
+                top: 10px; /* Adjusted position */
+                width: 20px;
+                height: 40px;
+                border-right: 5px solid #4caf50;
+                border-bottom: 5px solid #4caf50;
+                transform: rotate(45deg) scale(0);
+                transform-origin: bottom left;
+                animation: draw 0.4s 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            }
+
+        /* Keyframes */
+        @@keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+
+            80% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @@keyframes draw {
+            0% {
+                transform: rotate(45deg) scale(0);
+            }
+
+            100% {
+                transform: rotate(45deg) scale(1);
+            }
+        }
+
+        h1 {
+            margin-top: 15px;
+            color: #2e7d32; /* Darker green for contrast */
+            font-weight: 700;
+        }
+
+        p {
+            color: #4caf50;
+            font-size: 1.15rem;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="full-screen-center">
+        <div class="success-card">
+            <!-- Animated Checkmark -->
+            <div class="checkmark"></div>
+
+            <!-- Message -->
+            <h1>Payment Successful!</h1>
+            <p>Your transaction has been processed.</p>
+            <p class="text-muted small mt-3">Redirecting to Dashboard in 3 seconds...</p>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(function() {
+            window.location.href = '@Url.Action("Index", "DashBoard")';
+        }, 3000); // redirects after 3 seconds
+    </script>
+
+</body>
+</html>

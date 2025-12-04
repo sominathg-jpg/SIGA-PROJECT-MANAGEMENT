@@ -37,7 +37,7 @@ builder.Services.AddScoped<ITeam, TeamService>();
 // Configure login & access denied paths
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Account/Login";               // Redirect unauthenticated users
+    options.LoginPath = "/Home/Index";               // Redirect unauthenticated users
     options.AccessDeniedPath = "/Account/AccessDenied"; // Redirect unauthorized users
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromDays(1);
