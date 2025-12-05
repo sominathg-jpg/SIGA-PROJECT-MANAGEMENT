@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using SIGA_PROJECT_MANAGEMENT.Constants;
 using SIGA_PROJECT_MANAGEMENT.Models;
 using SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces;
 using SIGA_PROJECT_MANAGEMENT.ViewModels;
@@ -10,22 +12,16 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
 {
     public class SubscriptionController : Controller
     {
-
-        string publicshableKey = "pk_test_51SaEsB8DP2YcVWYite9ufMjy0i0aklge2fZfpMdvugFtdp6CoJKOiomgATqM9S8kusfknL3yKBOCKokfSforJWWs00YhREloqF";
-        string secretKey = "sk_test_51SaEsB8DP2YcVWYijEMIgJwXYLM0FEStb7XDl1h5jy0S6bhLY9sMZMbuHOZxOwnAWRnjfWXi8MLsBD3uS9sVEWvy00Lcw4rXCt";
-
         private readonly IOrganization organization;
-
-        public SubscriptionController(IOrganization organization)
+        private readonly StripeSettings _stripe;
+        public SubscriptionController(IOrganization organization, IOptions<StripeSettings> stripeOptions)
         {
             this.organization = organization;
+            _stripe = stripeOptions.Value;
         }
-
-
         public async Task<IActionResult> StarterMonthly()
         {
-            //Checkout("price_1SaakU8DP2YcVWYimm62yPsM");
-            StripeConfiguration.ApiKey = secretKey;
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -34,7 +30,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1SaakU8DP2YcVWYimm62yPsM",
+                Price =  _stripe.PriceIds.StarterMonthly,
                 Quantity = 1,
             },
         },
@@ -50,8 +46,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         }
         public IActionResult ProfessionalMonthly()
         {
-            //Checkout("price_1SaalB8DP2YcVWYiYGQHUigK");
-            StripeConfiguration.ApiKey = secretKey;
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -60,7 +55,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1SaalB8DP2YcVWYiYGQHUigK",
+                 Price =  _stripe.PriceIds.ProfessionalMonthly,
                 Quantity = 1,
             },
         },
@@ -75,8 +70,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         }
         public IActionResult EnterpriseMonthly()
         {
-            //Checkout("price_1Saalc8DP2YcVWYiYLf02vAM");
-            StripeConfiguration.ApiKey = secretKey;
+
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -85,7 +80,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1Saalc8DP2YcVWYiYLf02vAM",
+               Price =  _stripe.PriceIds.EnterpriseMonthly,
                 Quantity = 1,
             },
         },
@@ -100,8 +95,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         }
         public IActionResult StarterYearly()
         {
-            //Checkout("price_1SaamR8DP2YcVWYizctCzyiC");
-            StripeConfiguration.ApiKey = secretKey;
+
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -110,7 +105,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1SaamR8DP2YcVWYizctCzyiC",
+                 Price =  _stripe.PriceIds.StarterYearly,
                 Quantity = 1,
             },
         },
@@ -125,8 +120,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         }
         public IActionResult ProfessionalYearly()
         {
-            //Checkout("price_1Saamp8DP2YcVWYiXuvlcXUv");
-            StripeConfiguration.ApiKey = secretKey;
+
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -135,7 +130,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1Saamp8DP2YcVWYiXuvlcXUv",
+                 Price =  _stripe.PriceIds.ProfessionalYearly,
                 Quantity = 1,
             },
         },
@@ -150,8 +145,8 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         }
         public IActionResult EnterpriseYearly()
         {
-            //Checkout("price_1Saan98DP2YcVWYix9vyjHBY");
-            StripeConfiguration.ApiKey = secretKey;
+
+            StripeConfiguration.ApiKey = _stripe.SecretKey;
             var options = new SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
@@ -160,7 +155,7 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
         {
             new SessionLineItemOptions
             {
-                Price = "price_1Saan98DP2YcVWYix9vyjHBY",
+                Price =  _stripe.PriceIds.EnterpriseYearly,
                 Quantity = 1,
             },
         },
@@ -180,9 +175,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
 
             if (org[0] != null)
             {
-
-                // send to the update
-
                 OrganizationViewModel model = new OrganizationViewModel
                 {
                     subscriptionPlan = plan,
@@ -199,50 +191,6 @@ namespace SIGA_PROJECT_MANAGEMENT.Controllers
             return View();
         }
 
-
-        //public IActionResult Checkout(string priceId)
-        //{
-
-        //    if (string.IsNullOrEmpty(priceId))
-        //        return BadRequest("Invalid plan or duration");
-        //    StripeConfiguration.ApiKey = secretKey;
-        //    var options = new SessionCreateOptions
-        //    {
-        //        PaymentMethodTypes = new List<string> { "card" },
-        //        Mode = "subscription",
-        //        LineItems = new List<SessionLineItemOptions>
-        //    {
-        //        new SessionLineItemOptions
-        //        {
-        //            Price = priceId,
-        //            Quantity = 1,
-        //        },
-        //    },
-        //        SuccessUrl = Url.Action("Success", "Subscription", null, Request.Scheme),
-        //        CancelUrl = Url.Action("Cancel", "Subscription", null, Request.Scheme),
-        //    };
-
-        //    var service = new SessionService();
-        //    Session session = service.Create(options);
-
-        //    return Redirect(session.Url);
-        //}
-
-        //private string GetStripePriceId(string plan, string duration)
-        //{
-        //    // Replace with your actual Stripe Price IDs
-        //    var priceMap = new Dictionary<string, string>
-        //{
-        //    { "starter-monthly", "price_1SaakU8DP2YcVWYimm62yPsM" },
-        //    { "starter-yearly", "price_1SaamR8DP2YcVWYizctCzyiC" },
-        //    { "professional-monthly", "price_1SaalB8DP2YcVWYiYGQHUigK" },
-        //    { "professional-yearly", "price_1Saamp8DP2YcVWYiXuvlcXUv" },
-        //    { "enterprise-monthly", "price_1Saalc8DP2YcVWYiYLf02vAM" },
-        //    { "enterprise-yearly", "price_1Saan98DP2YcVWYix9vyjHBY" }
-        //};
-
-        //    return priceMap.ContainsKey($"{plan}-{duration}") ? priceMap[$"{plan}-{duration}"] : null;
-        //}
 
     }
 }

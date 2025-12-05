@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SIGA_PROJECT_MANAGEMENT.Constants;
 using SIGA_PROJECT_MANAGEMENT.Data;
 using SIGA_PROJECT_MANAGEMENT.Models;
 using SIGA_PROJECT_MANAGEMENT.Repositories.Interfaces;
@@ -33,6 +34,8 @@ builder.Services.AddScoped<IOrganization, OrganizationService>();
 builder.Services.AddScoped<ITeamMember,TeamMemberService>();
 builder.Services.AddScoped<IProject, ProjectService>();
 builder.Services.AddScoped<ITeam, TeamService>();
+builder.Services.Configure<StripeSettings>(
+    builder.Configuration.GetSection("Stripe"));
 
 // Configure login & access denied paths
 builder.Services.ConfigureApplicationCookie(options =>
